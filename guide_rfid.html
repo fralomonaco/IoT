@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>RFID &amp; Dynamic Frame ALOHA — IoT Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--card:#1c2128;--card2:#21262d;--ink:#e6edf3;--soft:#8b949e;--line:#30363d;--accent:#58a6ff;--ok:#3fb950;--warn:#e3b341;--no:#ff7b72}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Spline Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:clamp(16px,4vw,48px)}
+.wrap{max-width:800px;margin:0 auto}
+h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(28px,6vw,42px);margin-bottom:8px}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:36px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;font-weight:700;margin:24px 0 10px}
+p{margin-bottom:14px;font-size:15px;color:var(--soft)}
+p b,li b{color:var(--ink)}
+a{color:var(--accent)}
+.back{display:inline-block;margin-bottom:20px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 13px;border-radius:10px}
+.back:hover{border-color:var(--accent);color:var(--accent)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.box.warn{border-left:3px solid var(--warn)}
+.box.info{border-left:3px solid var(--accent)}
+.box.danger{border-left:3px solid var(--no)}
+.box-title{font-weight:700;font-size:14px;margin-bottom:8px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{padding:10px 12px;border:1px solid var(--line);text-align:left}
+th{background:var(--card2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td{color:var(--soft)}
+td b{color:var(--ink)}
+code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--card2);padding:2px 6px;border-radius:4px;color:var(--accent)}
+ul,ol{margin:10px 0 14px 20px;font-size:15px;color:var(--soft)}
+li{margin-bottom:6px}
+.formula{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a href="index.html" class="back">&larr; Torna alla Home</a>
+
+<h1>RFID &amp; Dynamic Frame ALOHA</h1>
+<p>Identificazione automatica a radiofrequenza: principi fisici, tipi di tag, protocolli anti-collisione e algoritmi di stima del backlog.</p>
+
+<!-- ───────────── SEZIONE 1: RFID BASICS ───────────── -->
+<h2>1. RFID Basics</h2>
+
+<p>Un sistema <b>RFID</b> (Radio-Frequency IDentification) permette l'identificazione wireless di oggetti tramite due componenti principali:</p>
+<ul>
+    <li><b>Reader (Interrogator)</b> — dispositivo attivo che emette segnali radio e legge le risposte dei tag. Gestisce il protocollo anti-collisione e alimenta i tag passivi.</li>
+    <li><b>Tag (Transponder)</b> — etichetta elettronica applicata all'oggetto, contiene un identificativo unico (tipicamente EPC a 96 bit) memorizzato in un microchip collegato a un'antenna.</li>
+</ul>
+
+<p>Il reader invia un segnale radio; i tag nel campo rispondono con il proprio identificativo. Il problema principale e' la <b>collisione</b>: quando piu' tag rispondono contemporaneamente, i segnali si sovrappongono e diventano illeggibili.</p>
+
+<div class="box info">
+    <div class="box-title">Principio fondamentale</div>
+    <p>Il reader deve risolvere le collisioni per identificare tutti i tag presenti nel campo. A questo servono i protocolli anti-collisione come Frame ALOHA e Binary Tree.</p>
+</div>
+
+<!-- ───────────── SEZIONE 2: TAG TYPES ───────────── -->
+<h2>2. Tipi di Tag</h2>
+
+<table>
+    <tr>
+        <th>Tipo</th>
+        <th>Alimentazione</th>
+        <th>Comunicazione</th>
+        <th>Range</th>
+        <th>Costo</th>
+    </tr>
+    <tr>
+        <td><b>Passive</b></td>
+        <td>Nessuna batteria — alimentato dal campo del reader</td>
+        <td>Backscattering</td>
+        <td>&lt; 1 m (HF), 4-10 m (UHF)</td>
+        <td>Molto basso (centesimi)</td>
+    </tr>
+    <tr>
+        <td><b>Semi-passive</b></td>
+        <td>Batteria per alimentare il chip e i sensori</td>
+        <td>Backscattering (no TX attivo)</td>
+        <td>Fino a ~30 m</td>
+        <td>Medio</td>
+    </tr>
+    <tr>
+        <td><b>Active</b></td>
+        <td>Batteria completa</td>
+        <td>Trasmettitore attivo proprio</td>
+        <td>Centinaia di metri</td>
+        <td>Alto (decine di euro)</td>
+    </tr>
+</table>
+
+<div class="box warn">
+    <div class="box-title">Semi-passive vs Active</div>
+    <p>La differenza chiave: il tag <b>semi-passive</b> usa la batteria solo per alimentare il circuito interno (sensori, memoria) ma comunica ancora tramite <b>backscattering</b> del segnale del reader. Il tag <b>active</b> ha un proprio trasmettitore radio e puo' iniziare la comunicazione autonomamente.</p>
+</div>
+
+<!-- ───────────── SEZIONE 3: EPC TAG CLASSES ───────────── -->
+<h2>3. EPC Tag Classes</h2>
+
+<p>Lo standard <b>EPC Global</b> definisce una gerarchia di classi di tag, ciascuna con funzionalita' incrementali:</p>
+
+<table>
+    <tr>
+        <th>Classe</th>
+        <th>Tipo</th>
+        <th>Caratteristiche</th>
+    </tr>
+    <tr>
+        <td><b>Class 0</b></td>
+        <td>Passive, Read-Only</td>
+        <td>Identificativo scritto in fabbrica, non modificabile. Il piu' semplice e economico.</td>
+    </tr>
+    <tr>
+        <td><b>Class 1</b></td>
+        <td>Passive, WORM</td>
+        <td>Write Once, Read Many — programmabile una sola volta dall'utente.</td>
+    </tr>
+    <tr>
+        <td><b>Class 2</b></td>
+        <td>Passive, Read/Write</td>
+        <td>Memoria riscrivibile, puo' integrare sensori (es. temperatura).</td>
+    </tr>
+    <tr>
+        <td><b>Class 3</b></td>
+        <td>Semi-passive</td>
+        <td>Batteria integrata per alimentare sensori e data logging. Comunicazione backscatter.</td>
+    </tr>
+    <tr>
+        <td><b>Class 4</b></td>
+        <td>Active</td>
+        <td>Trasmettitore attivo, comunicazione tag-to-reader autonoma.</td>
+    </tr>
+    <tr>
+        <td><b>Class 5</b></td>
+        <td>Active, Reader-like</td>
+        <td>Puo' comunicare con altri tag (tag-to-tag), funziona anche come reader per classi inferiori.</td>
+    </tr>
+</table>
+
+<!-- ───────────── SEZIONE 4: BANDE DI FREQUENZA ───────────── -->
+<h2>4. Bande di Frequenza</h2>
+
+<table>
+    <tr>
+        <th>Banda</th>
+        <th>Frequenza</th>
+        <th>Accoppiamento</th>
+        <th>Range tipico</th>
+        <th>Applicazioni</th>
+    </tr>
+    <tr>
+        <td><b>LF</b></td>
+        <td>125 kHz</td>
+        <td>Magnetico (induttivo)</td>
+        <td>~5 cm</td>
+        <td>Controllo accessi, identificazione animali</td>
+    </tr>
+    <tr>
+        <td><b>HF</b></td>
+        <td>13.56 MHz</td>
+        <td>Magnetico (induttivo)</td>
+        <td>~50 cm</td>
+        <td>NFC, smart card, librerie, pagamenti</td>
+    </tr>
+    <tr>
+        <td><b>UHF</b></td>
+        <td>860-960 MHz</td>
+        <td>EM (backscattering)</td>
+        <td>4-10 m</td>
+        <td>Supply chain, inventario, logistica</td>
+    </tr>
+    <tr>
+        <td><b>SHF</b></td>
+        <td>2.45 GHz</td>
+        <td>EM (backscattering)</td>
+        <td>Fino a ~2 m (passive)</td>
+        <td>Applicazioni industriali specifiche</td>
+    </tr>
+</table>
+
+<!-- ───────────── SEZIONE 5: ACCOPPIAMENTO ───────────── -->
+<h2>5. Meccanismi di Accoppiamento</h2>
+
+<h3>5.1 Accoppiamento Magnetico (Near-Field — HF)</h3>
+<p>Usato a frequenze <b>LF e HF</b>. Il reader genera un campo magnetico alternato attraverso la sua antenna (bobina). Il tag ha una bobina analoga: per <b>mutua induzione</b> si genera una corrente nel tag che alimenta il chip.</p>
+<p>Per comunicare i dati, il tag <b>modula il carico resistivo</b> della propria antenna. Questa variazione di carico altera l'impedenza vista dal reader, che rileva le variazioni nel proprio circuito (load modulation).</p>
+
+<div class="box info">
+    <div class="box-title">Analogia</div>
+    <p>Funziona come un trasformatore: l'antenna del reader e' il primario, l'antenna del tag e' il secondario. La distanza massima e' limitata (near-field, tipicamente &lt; lambda/2pi).</p>
+</div>
+
+<h3>5.2 Accoppiamento Elettromagnetico (Far-Field — UHF)</h3>
+<p>Usato a frequenze <b>UHF e SHF</b>. Il reader emette un'onda EM. Il tag cattura l'energia dell'onda con la propria antenna (dipolo) e la usa per alimentare il chip.</p>
+<p>Per comunicare, il tag <b>modula l'impedenza della propria antenna</b>, variando la quantita' di energia riflessa verso il reader. Questo meccanismo si chiama <b>backscattering</b>: il tag non genera un proprio segnale, ma riflette e modula il segnale del reader.</p>
+
+<div class="box warn">
+    <div class="box-title">Backscattering</div>
+    <p>Il tag alterna tra due stati di impedenza (matched/mismatched) per codificare i bit. Quando l'impedenza e' matched, l'energia viene assorbita (bit 0); quando e' mismatched, viene riflessa (bit 1). Il reader decodifica queste variazioni nella potenza riflessa.</p>
+</div>
+
+<!-- ───────────── SEZIONE 6: EPC 96 BIT ───────────── -->
+<h2>6. Formato EPC a 96 bit</h2>
+
+<p>L'<b>Electronic Product Code</b> e' l'identificativo standard per tag RFID UHF. La versione a 96 bit e' composta da:</p>
+
+<table>
+    <tr>
+        <th>Campo</th>
+        <th>Bit</th>
+        <th>Descrizione</th>
+    </tr>
+    <tr>
+        <td><b>Header</b></td>
+        <td>8 bit</td>
+        <td>Identifica la versione e il formato dell'EPC</td>
+    </tr>
+    <tr>
+        <td><b>EPC Manager</b></td>
+        <td>28 bit</td>
+        <td>Identifica l'organizzazione/azienda (2^28 = ~268 milioni di aziende)</td>
+    </tr>
+    <tr>
+        <td><b>Object Class</b></td>
+        <td>24 bit</td>
+        <td>Identifica il tipo di prodotto (2^24 = ~16 milioni di prodotti per azienda)</td>
+    </tr>
+    <tr>
+        <td><b>Serial Number</b></td>
+        <td>36 bit</td>
+        <td>Identifica la singola istanza del prodotto (2^36 = ~68 miliardi di istanze)</td>
+    </tr>
+</table>
+
+<div class="formula">EPC 96 bit = Header(8) + EPC Manager(28) + Object Class(24) + Serial Number(36)</div>
+
+<p>Con 96 bit si possono identificare <b>individualmente</b> praticamente tutti gli oggetti prodotti nel mondo, a differenza del barcode che identifica solo la classe di prodotto.</p>
+
+<!-- ───────────── SEZIONE 7: FRAME ALOHA ───────────── -->
+<h2>7. Frame Slotted ALOHA</h2>
+
+<p>Protocollo anti-collisione probabilistico. Il reader annuncia una <b>frame</b> di <code>r</code> slot. Ogni tag sceglie uno slot a caso in cui trasmettere il proprio ID. I possibili esiti per ogni slot sono:</p>
+<ul>
+    <li><b>Successo (S)</b> — esattamente 1 tag ha scelto quello slot</li>
+    <li><b>Collisione (C)</b> — 2 o piu' tag hanno scelto lo stesso slot</li>
+    <li><b>Vuoto (E)</b> — nessun tag ha scelto quello slot</li>
+</ul>
+
+<h3>7.1 Numero atteso di successi</h3>
+<p>Con <b>N</b> tag e frame di <b>r</b> slot, la probabilita' che un tag specifico sia l'unico a scegliere un certo slot e':</p>
+<div class="formula">P(successo in uno slot) = N &times; (1/r) &times; (1 - 1/r)^(N-1)</div>
+<p>Il numero atteso di successi nell'intera frame e':</p>
+<div class="formula">E[S] = N &times; (1 - 1/r)^(N-1)</div>
+
+<h3>7.2 Efficienza massima</h3>
+<p>L'efficienza (rapporto successi/slot totali) si massimizza quando <b>r = N</b> (frame size uguale al numero di tag):</p>
+<div class="formula">Efficienza_max = (1 - 1/N)^(N-1) &rarr; 1/e &asymp; 36.8% per N grande</div>
+
+<div class="box info">
+    <div class="box-title">Regola pratica</div>
+    <p>L'efficienza massima di Frame ALOHA e' circa <b>36.8%</b>. Questo significa che, nel caso migliore, solo circa 1 slot su 3 contiene un singolo tag identificato con successo. Per questo serve il Dynamic Frame ALOHA.</p>
+</div>
+
+<!-- ───────────── SEZIONE 8: DYNAMIC FRAME ALOHA ───────────── -->
+<h2>8. Dynamic Frame Slotted ALOHA</h2>
+
+<p>L'idea: <b>adattare la frame size</b> al numero stimato di tag ancora da identificare (backlog). Ad ogni round:</p>
+<ol>
+    <li>Il reader osserva il risultato della frame: conta successi (S), collisioni (C) e slot vuoti (E)</li>
+    <li>Stima il backlog <b>n_est</b> (numero di tag non ancora identificati)</li>
+    <li>Imposta la prossima frame size <b>r = n_est</b> per massimizzare l'efficienza</li>
+    <li>Ripete finche' non ci sono piu' collisioni</li>
+</ol>
+
+<h3>8.1 Stima di Schoute</h3>
+<p>Il metodo piu' usato per stimare il backlog e' la <b>stima di Schoute</b>:</p>
+<div class="formula">n_est = 2.39 &times; C</div>
+<p>dove <b>C</b> e' il numero di slot con collisione nella frame appena conclusa. Il fattore 2.39 deriva dall'analisi statistica: in media, ogni slot di collisione contiene circa 2.39 tag quando r = N.</p>
+
+<div class="box warn">
+    <div class="box-title">Perche' 2.39?</div>
+    <p>Quando r = N, il numero medio di tag coinvolti per slot di collisione e' E[k | k &ge; 2] &asymp; 2.39. Quindi moltiplicando le collisioni per 2.39 si ottiene una buona stima del numero totale di tag ancora in attesa.</p>
+</div>
+
+<!-- ───────────── SEZIONE 9: BINARY TREE ───────────── -->
+<h2>9. Binary Tree Protocol</h2>
+
+<p>Approccio <b>deterministico</b> alla risoluzione delle collisioni. Quando si verifica una collisione, i tag coinvolti vengono separati in due gruppi con un meccanismo di splitting:</p>
+
+<h3>9.1 Funzionamento</h3>
+<ul>
+    <li>Il reader invia un comando <b>Trigger</b> — tutti i tag con contatore = 0 rispondono</li>
+    <li>Se <b>collisione</b>: il reader invia un comando <b>Split</b>. Ogni tag con contatore = 0 lancia una moneta: se esce 0 resta a 0, se esce 1 incrementa a 1. Tutti gli altri tag incrementano il contatore di 1</li>
+    <li>Se <b>successo</b>: tag identificato, tutti i restanti decrementano il contatore di 1</li>
+    <li>Se <b>vuoto</b>: tutti i tag decrementano il contatore di 1</li>
+    <li>Si ripete finche' tutti i tag sono identificati</li>
+</ul>
+
+<div class="box info">
+    <div class="box-title">Contatore del tag</div>
+    <p>Ogni tag mantiene un contatore locale. Solo i tag con <b>contatore = 0</b> rispondono al Trigger. Il contatore gestisce la "coda virtuale": i tag con contatore alto dovranno aspettare piu' a lungo prima di poter trasmettere.</p>
+</div>
+
+<h3>9.2 Vantaggi e svantaggi</h3>
+<table>
+    <tr>
+        <th>Vantaggi</th>
+        <th>Svantaggi</th>
+    </tr>
+    <tr>
+        <td>Deterministico: identifica <b>tutti</b> i tag in tempo finito</td>
+        <td>Piu' lento di ALOHA per pochi tag</td>
+    </tr>
+    <tr>
+        <td>Non richiede conoscenza del numero di tag</td>
+        <td>Overhead dei comandi Split</td>
+    </tr>
+    <tr>
+        <td>Efficienza teorica ~43% (meglio di ALOHA)</td>
+        <td>I tag devono mantenere stato (contatore)</td>
+    </tr>
+</table>
+
+<!-- ───────────── SEZIONE 10: Q ALGORITHM ───────────── -->
+<h2>10. EPC Global Gen2 — Q Algorithm</h2>
+
+<p>L'algoritmo <b>Q</b> e' il metodo standard usato in EPC Global Gen2 per il Dynamic Frame ALOHA. Usa un parametro floating-point <b>Qfp</b> per regolare la frame size.</p>
+
+<h3>10.1 Meccanismo</h3>
+<p>La frame size e' <code>r = 2^Q</code> dove <code>Q = round(Qfp)</code>. Dopo ogni slot:</p>
+
+<table>
+    <tr>
+        <th>Esito dello slot</th>
+        <th>Azione su Qfp</th>
+        <th>Logica</th>
+    </tr>
+    <tr>
+        <td><b>Collisione</b></td>
+        <td><code>Qfp = Qfp + C</code></td>
+        <td>Troppi tag, aumenta la frame &rarr; meno collisioni</td>
+    </tr>
+    <tr>
+        <td><b>Vuoto</b></td>
+        <td><code>Qfp = Qfp - C</code></td>
+        <td>Troppo pochi tag, riduci la frame &rarr; meno slot sprecati</td>
+    </tr>
+    <tr>
+        <td><b>Successo</b></td>
+        <td>Nessuna modifica</td>
+        <td>La frame size attuale e' adeguata</td>
+    </tr>
+</table>
+
+<p>Il parametro <b>C</b> (tipicamente tra 0.1 e 0.5) controlla la velocita' di adattamento. Valori piccoli rendono l'algoritmo piu' stabile ma piu' lento a convergere.</p>
+
+<div class="box warn">
+    <div class="box-title">Limiti di Q</div>
+    <p><code>Q</code> e' limitato tra 0 e 15, quindi la frame size va da 2^0 = 1 a 2^15 = 32768 slot. Se <code>Qfp</code> scende sotto 0 viene clippato a 0; se supera 15 viene clippato a 15.</p>
+</div>
+
+<h3>10.2 Esempio pratico</h3>
+<p>Supponiamo <b>Qfp = 4.0</b> (frame size = 2^4 = 16 slot) e <b>C = 0.2</b>:</p>
+<ul>
+    <li>Slot 1: collisione &rarr; Qfp = 4.0 + 0.2 = <b>4.2</b>, Q = round(4.2) = 4, frame = 16</li>
+    <li>Slot 2: successo &rarr; Qfp = <b>4.2</b> invariato</li>
+    <li>Slot 3: vuoto &rarr; Qfp = 4.2 - 0.2 = <b>4.0</b>, Q = 4, frame = 16</li>
+    <li>Slot 4: collisione &rarr; Qfp = 4.0 + 0.2 = <b>4.2</b></li>
+    <li>... e cosi' via fino a Q cambia (es. quando Qfp supera 4.5 &rarr; Q = 5 &rarr; frame = 32)</li>
+</ul>
+
+<div class="box info">
+    <div class="box-title">Riepilogo protocolli anti-collisione</div>
+    <p><b>Frame ALOHA</b>: frame fissa, efficienza max 36.8%. <b>Dynamic Frame ALOHA</b>: frame adattata con Schoute (2.39 &times; C). <b>Binary Tree</b>: deterministico, split/trigger, efficienza ~43%. <b>Q Algorithm</b>: standard EPC Gen2, Qfp con incrementi/decrementi di C.</p>
+</div>
+
+</div>
+</body>
+</html>

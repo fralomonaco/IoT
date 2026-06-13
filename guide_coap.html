@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>CoAP - Constrained Application Protocol</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--card:#1c2128;--card2:#21262d;--ink:#e6edf3;--soft:#8b949e;--line:#30363d;--accent:#58a6ff;--ok:#3fb950;--warn:#e3b341;--no:#ff7b72}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Spline Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:clamp(16px,4vw,48px)}
+.wrap{max-width:800px;margin:0 auto}
+h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(28px,6vw,42px);margin-bottom:8px}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:36px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;font-weight:700;margin:24px 0 10px}
+p{margin-bottom:14px;font-size:15px;color:var(--soft)}
+p b,li b{color:var(--ink)}
+a{color:var(--accent)}
+.back{display:inline-block;margin-bottom:20px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 13px;border-radius:10px}
+.back:hover{border-color:var(--accent);color:var(--accent)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.box.warn{border-left:3px solid var(--warn)}
+.box.info{border-left:3px solid var(--accent)}
+.box.danger{border-left:3px solid var(--no)}
+.box-title{font-weight:700;font-size:14px;margin-bottom:8px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{padding:10px 12px;border:1px solid var(--line);text-align:left}
+th{background:var(--card2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td{color:var(--soft)}
+td b{color:var(--ink)}
+code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--card2);padding:2px 6px;border-radius:4px;color:var(--accent)}
+ul,ol{margin:10px 0 14px 20px;font-size:15px;color:var(--soft)}
+li{margin-bottom:6px}
+.formula{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a href="index.html" class="back">&larr; Torna alla Home</a>
+<h1>CoAP</h1>
+<p style="font-size:17px;color:var(--ink);margin-bottom:24px;">Constrained Application Protocol &mdash; REST su UDP per dispositivi IoT con risorse limitate.</p>
+
+<!-- ============================================================ -->
+<h2>1. Cos'e CoAP</h2>
+<p>CoAP e un protocollo applicativo progettato per dispositivi <b>constrained</b> (microcontrollori, sensori, attuatori) che operano in reti <b>lossy</b> e a bassa potenza (es. 6LoWPAN). Implementa il paradigma <b>REST</b> (GET, PUT, POST, DELETE) come HTTP, ma gira su <b>UDP</b> anziche TCP, riducendo drasticamente l'overhead.</p>
+
+<div class="box info">
+<div class="box-title">Perche UDP e non TCP?</div>
+<p>TCP richiede un three-way handshake (3 messaggi solo per aprire la connessione), mantiene stato, e ha un header di 20+ byte. Per dispositivi con pochi KB di RAM e alimentati a batteria, questo overhead e inaccettabile. CoAP aggiunge affidabilita <b>a livello applicativo</b> quando serve (messaggi CON).</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>2. Header CoAP (4 byte)</h2>
+<p>L'header di CoAP e estremamente compatto: solo <b>4 byte fissi</b> (vs. i ~20 byte minimi di HTTP/1.1 headers). La struttura e la seguente:</p>
+
+<table>
+<tr><th>Campo</th><th>Bit</th><th>Descrizione</th></tr>
+<tr><td><b>Version (Ver)</b></td><td>2 bit</td><td>Versione del protocollo. Attualmente <code>01</code> (versione 1).</td></tr>
+<tr><td><b>Type (T)</b></td><td>2 bit</td><td>Tipo di messaggio: CON, NON, ACK, RST.</td></tr>
+<tr><td><b>Token Length (TKL)</b></td><td>4 bit</td><td>Lunghezza del token (0-8 byte). Il token segue l'header fisso.</td></tr>
+<tr><td><b>Code</b></td><td>8 bit</td><td>Formato <code>c.dd</code> &mdash; classe (3 bit) + dettaglio (5 bit). Es: 0.01=GET, 2.05=Content.</td></tr>
+<tr><td><b>Message ID</b></td><td>16 bit</td><td>Identificatore per matching ACK e deduplicazione.</td></tr>
+</table>
+
+<div class="box warn">
+<div class="box-title">Exam Tip: Header Size</div>
+<p>Se la domanda chiede la dimensione dell'header CoAP, la risposta e <b>4 byte fissi</b> + token (0-8 byte) + eventuali options. L'header fisso e sempre 4 byte.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>3. Tipi di Messaggio</h2>
+
+<table>
+<tr><th>Tipo</th><th>Codice (T)</th><th>Descrizione</th></tr>
+<tr><td><b>CON</b></td><td>00</td><td><b>Confirmable</b>: richiede un ACK. Se non ricevuto, il mittente ritrasmette con exponential backoff.</td></tr>
+<tr><td><b>NON</b></td><td>01</td><td><b>Non-confirmable</b>: fire-and-forget. Nessun ACK richiesto. Per dati non critici (es. lettura periodica sensore).</td></tr>
+<tr><td><b>ACK</b></td><td>10</td><td><b>Acknowledgement</b>: conferma la ricezione di un CON. Porta lo stesso Message ID del CON.</td></tr>
+<tr><td><b>RST</b></td><td>11</td><td><b>Reset</b>: il destinatario non riesce a processare il messaggio (es. contesto perso dopo reboot).</td></tr>
+</table>
+
+<div class="box info">
+<div class="box-title">Affidabilita Opzionale</div>
+<p>CoAP permette di scegliere per ogni singolo messaggio se serve affidabilita (CON) o no (NON). Questo e un grande vantaggio rispetto a TCP dove l'affidabilita e sempre attiva e non configurabile per singolo messaggio.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>4. Token vs Message ID</h2>
+<p>Questa distinzione e fondamentale e fonte frequente di confusione:</p>
+
+<table>
+<tr><th>Aspetto</th><th>Message ID (16 bit)</th><th>Token (0-8 byte)</th></tr>
+<tr><td><b>Scopo</b></td><td>Matching tra CON e ACK; deduplicazione messaggi</td><td>Correlare request con response (a livello applicativo)</td></tr>
+<tr><td><b>Scope</b></td><td>Singolo scambio CON/ACK</td><td>Intera transazione request/response</td></tr>
+<tr><td><b>Generato da</b></td><td>Mittente del messaggio</td><td>Client (copiato dal server nella response)</td></tr>
+<tr><td><b>Cambia tra messaggi?</b></td><td>Si &mdash; ACK ha lo stesso MID del CON, ma un nuovo CON ha un nuovo MID</td><td>No &mdash; resta lo stesso per tutta la transazione</td></tr>
+</table>
+
+<div class="box warn">
+<div class="box-title">Exam Tip: Separate Response</div>
+<p>In una separate response ci sono <b>due Message ID diversi</b> ma lo <b>stesso Token</b>. Il primo MID e per il CON/ACK iniziale, il secondo MID e per il CON/ACK della risposta separata. Il Token lega tutto insieme.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>5. Piggybacked vs Separate Response</h2>
+
+<h3>5.1 Piggybacked Response</h3>
+<p>Quando il server ha i dati <b>pronti subito</b>, inserisce la risposta direttamente nel messaggio ACK. Questo e il caso piu comune e piu efficiente.</p>
+<div class="box">
+<div class="box-title">Flusso Piggybacked</div>
+<p><code>Client --[CON, GET /temp, MID=0x1234, Token=0xAB]--> Server</code></p>
+<p><code>Server --[ACK, 2.05, MID=0x1234, Token=0xAB, "22.5C"]--> Client</code></p>
+<p>Solo <b>2 messaggi</b> totali. L'ACK contiene gia il payload.</p>
+</div>
+
+<h3>5.2 Separate Response</h3>
+<p>Quando il server <b>non ha i dati pronti</b> (es. deve interrogare un sensore lento), invia prima un ACK vuoto per fermare le ritrasmissioni, e poi invia la risposta come un nuovo messaggio CON.</p>
+<div class="box">
+<div class="box-title">Flusso Separate</div>
+<p><code>Client --[CON, GET /temp, MID=0x1234, Token=0xAB]--> Server</code></p>
+<p><code>Server --[ACK, Empty, MID=0x1234]--> Client</code> (ACK vuoto, ferma retransmission)</p>
+<p><code>Server --[CON, 2.05, MID=0x5678, Token=0xAB, "22.5C"]--> Client</code> (nuova CON, stesso Token)</p>
+<p><code>Client --[ACK, Empty, MID=0x5678]--> Server</code></p>
+<p>Totale: <b>4 messaggi</b>. Nota il nuovo MID ma lo stesso Token.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>6. Codici di Risposta</h2>
+<p>I codici seguono il formato <code>c.dd</code> con semantica simile a HTTP:</p>
+
+<table>
+<tr><th>Codice CoAP</th><th>Equivalente HTTP</th><th>Significato</th></tr>
+<tr><td><b>2.01</b> Created</td><td>201</td><td>Risorsa creata con successo (POST)</td></tr>
+<tr><td><b>2.02</b> Deleted</td><td>200</td><td>Risorsa eliminata (DELETE)</td></tr>
+<tr><td><b>2.03</b> Valid</td><td>304</td><td>La risposta cached e ancora valida</td></tr>
+<tr><td><b>2.04</b> Changed</td><td>200</td><td>Risorsa aggiornata (PUT)</td></tr>
+<tr><td><b>2.05</b> Content</td><td>200</td><td>Risposta con payload (GET)</td></tr>
+<tr><td><b>4.00</b> Bad Request</td><td>400</td><td>Richiesta malformata</td></tr>
+<tr><td><b>4.01</b> Unauthorized</td><td>401</td><td>Non autenticato</td></tr>
+<tr><td><b>4.03</b> Forbidden</td><td>403</td><td>Non autorizzato</td></tr>
+<tr><td><b>4.04</b> Not Found</td><td>404</td><td>Risorsa non trovata</td></tr>
+<tr><td><b>4.05</b> Method Not Allowed</td><td>405</td><td>Metodo non supportato dalla risorsa</td></tr>
+<tr><td><b>5.00</b> Internal Server Error</td><td>500</td><td>Errore generico del server</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>7. Observe Mode</h2>
+<p>CoAP Observe (RFC 7641) aggiunge il paradigma <b>publish/subscribe</b> al modello REST. Il client si registra per osservare una risorsa, e il server invia notifiche automaticamente quando il valore cambia.</p>
+
+<div class="box">
+<div class="box-title">Come funziona</div>
+<ol>
+<li>Il client invia un <b>GET con Observe option = 0</b> (register).</li>
+<li>Il server risponde con il valore corrente e aggiunge il client alla lista degli observer.</li>
+<li>Quando la risorsa cambia, il server invia una <b>notifica</b> (NON o CON) a tutti gli observer registrati.</li>
+<li>Per de-registrarsi: il client invia GET con <b>Observe option = 1</b>, oppure risponde con RST a una notifica.</li>
+</ol>
+</div>
+
+<div class="box info">
+<div class="box-title">Notifiche CON vs NON</div>
+<p>Il server sceglie se le notifiche sono CON o NON. Se il valore cambia molto spesso (es. ogni secondo), usare NON evita overhead. Se il dato e critico (es. allarme), usare CON garantisce la ricezione. Il server puo anche <b>mescolare</b> CON e NON nella stessa osservazione.</p>
+</div>
+
+<div class="box warn">
+<div class="box-title">Exam Tip</div>
+<p>Observe trasforma CoAP da puro request/response a un modello piu simile a MQTT. Ma a differenza di MQTT, non c'e un broker: la comunicazione e <b>diretta</b> client-server.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>8. Block Transfer</h2>
+<p>CoAP su UDP ha limiti di dimensione del payload (legati all'MTU, tipicamente ~1024 byte su 6LoWPAN). Per trasferire risorse grandi, si usa il <b>Block Transfer</b> (RFC 7959).</p>
+
+<h3>Block2 Option (per response)</h3>
+<p>La Block2 option ha tre campi:</p>
+<table>
+<tr><th>Campo</th><th>Significato</th></tr>
+<tr><td><b>NUM</b> (nr)</td><td>Numero del blocco (partendo da 0)</td></tr>
+<tr><td><b>M</b> (more)</td><td>1 = ci sono altri blocchi; 0 = ultimo blocco</td></tr>
+<tr><td><b>SZX</b> (sz)</td><td>Dimensione del blocco: size = 2^(SZX+4) byte. Es: SZX=2 &rarr; 64 byte</td></tr>
+</table>
+
+<div class="box">
+<div class="box-title">Esempio Block Transfer</div>
+<p><code>Client --[GET /large]--> Server</code></p>
+<p><code>Server --[2.05, Block2: NUM=0, M=1, SZX=2, payload(64B)]--> Client</code></p>
+<p><code>Client --[GET /large, Block2: NUM=1]--> Server</code></p>
+<p><code>Server --[2.05, Block2: NUM=1, M=1, SZX=2, payload(64B)]--> Client</code></p>
+<p><code>Client --[GET /large, Block2: NUM=2]--> Server</code></p>
+<p><code>Server --[2.05, Block2: NUM=2, M=0, SZX=2, payload(30B)]--> Client</code> (ultimo)</p>
+</div>
+
+<div class="box warn">
+<div class="box-title">Exam Tip</div>
+<p>Block1 si usa per <b>request</b> grandi (es. PUT di un firmware), Block2 per <b>response</b> grandi. Nella maggior parte degli esercizi si incontra Block2.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>9. Resource Discovery</h2>
+<p>Un client puo scoprire le risorse disponibili su un server CoAP inviando:</p>
+<div class="formula">GET /.well-known/core</div>
+<p>Il server risponde in formato <b>CoRE Link Format</b> (RFC 6690):</p>
+<div class="box">
+<p><code>&lt;/temp&gt;;rt="temperature";if="sensor",</code></p>
+<p><code>&lt;/light&gt;;rt="light";if="sensor";obs,</code></p>
+<p><code>&lt;/actuator/led&gt;;rt="led";if="actuator"</code></p>
+</div>
+<p>L'attributo <code>obs</code> indica che la risorsa supporta Observe. L'attributo <code>rt</code> indica il resource type, <code>if</code> l'interface description.</p>
+
+<!-- ============================================================ -->
+<h2>10. Proxy CoAP-HTTP</h2>
+<p>CoAP e progettato per interoperare con HTTP tramite <b>proxy cross-protocol</b>:</p>
+<ul>
+<li><b>Forward Proxy</b>: un client CoAP vuole accedere a una risorsa HTTP. Invia la richiesta al proxy CoAP, che la traduce in HTTP e la inoltra al server web.</li>
+<li><b>Reverse Proxy</b>: un client HTTP vuole accedere a un dispositivo CoAP. Il proxy espone i dispositivi CoAP come risorse HTTP normali.</li>
+</ul>
+<p>Il mapping tra i metodi e quasi 1:1: GET&harr;GET, PUT&harr;PUT, POST&harr;POST, DELETE&harr;DELETE. I codici di risposta vengono tradotti (2.05&rarr;200, 4.04&rarr;404, ecc.).</p>
+
+<div class="box info">
+<div class="box-title">URI del Proxy</div>
+<p>Il client specifica la destinazione finale nella <b>Proxy-Uri option</b>. Es: il client invia a <code>coap://proxy/</code> con Proxy-Uri = <code>http://api.example.com/data</code>.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>11. Retransmission</h2>
+<p>CoAP implementa affidabilita per i messaggi CON con un meccanismo <b>Stop-and-Wait</b> con <b>exponential backoff</b>.</p>
+
+<h3>Parametri di Default</h3>
+<table>
+<tr><th>Parametro</th><th>Valore</th></tr>
+<tr><td><b>ACK_TIMEOUT</b></td><td>2 secondi</td></tr>
+<tr><td><b>ACK_RANDOM_FACTOR</b></td><td>1.5</td></tr>
+<tr><td><b>Timeout iniziale</b></td><td>Random in [2s, 3s] (cioe [ACK_TIMEOUT, ACK_TIMEOUT * ACK_RANDOM_FACTOR])</td></tr>
+<tr><td><b>MAX_RETRANSMIT</b></td><td>4</td></tr>
+<tr><td><b>MAX_TRANSMIT_WAIT</b></td><td>93 secondi</td></tr>
+</table>
+
+<h3>Sequenza di Ritrasmissione</h3>
+<div class="box">
+<div class="box-title">Esempio con timeout iniziale = 2s</div>
+<ol>
+<li><b>Trasmissione 0</b> (originale): attende ~2s</li>
+<li><b>Ritrasmissione 1</b>: attende ~4s (timeout raddoppiato)</li>
+<li><b>Ritrasmissione 2</b>: attende ~8s</li>
+<li><b>Ritrasmissione 3</b>: attende ~16s</li>
+<li><b>Ritrasmissione 4</b>: attende ~32s</li>
+<li>Dopo la 4a ritrasmissione (5 tentativi totali), si dichiara <b>fallimento</b>.</li>
+</ol>
+<p>Tempo totale: 2 + 4 + 8 + 16 + 32 = 62s (caso minimo). Con il random factor, fino a 93s.</p>
+</div>
+
+<div class="box danger">
+<div class="box-title">Attenzione</div>
+<p><b>MAX_RETRANSMIT = 4</b> significa 4 <b>ri</b>trasmissioni, quindi <b>5 trasmissioni totali</b> (1 originale + 4 retry). Errore comune: confondere il numero di retry con il numero totale di invii.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>12. Analisi Energetica</h2>
+<p>Nei dispositivi IoT l'energia e la risorsa piu critica. Ogni messaggio inviato o ricevuto costa energia. Le componenti principali sono:</p>
+<ul>
+<li><b>E<sub>tx</sub></b>: energia per trasmettere un messaggio</li>
+<li><b>E<sub>rx</sub></b>: energia per ricevere un messaggio</li>
+</ul>
+
+<h3>Costo Energetico lato Client</h3>
+
+<div class="box">
+<div class="box-title">Piggybacked Response</div>
+<div class="formula">E_piggybacked = E_tx(request) + E_rx(ACK con dati)</div>
+<p>Solo 2 messaggi: il client trasmette la request e riceve l'ACK (che contiene gia i dati).</p>
+</div>
+
+<div class="box">
+<div class="box-title">Separate Response</div>
+<div class="formula">E_separate = E_tx(request) + E_rx(ACK vuoto) + E_rx(CON con dati) + E_tx(ACK)</div>
+<p>4 messaggi: il client trasmette, riceve ACK vuoto, riceve la risposta separata (CON), e invia ACK per confermarla.</p>
+</div>
+
+<div class="box warn">
+<div class="box-title">Exam Tip: Calcoli Energetici</div>
+<p>Tipicamente E<sub>tx</sub> &gt; E<sub>rx</sub> (trasmettere costa piu che ricevere). In un esercizio dove ti danno E<sub>tx</sub> e E<sub>rx</sub>, ricorda di contare <b>ogni messaggio</b> dal punto di vista del nodo che stai analizzando. Se il nodo trasmette, e E<sub>tx</sub>; se riceve, e E<sub>rx</sub>. Non dimenticare i retransmit se specificati!</p>
+</div>
+
+<h3>Costo con Ritrasmissioni</h3>
+<p>Se il primo tentativo fallisce e servono <b>k ritrasmissioni</b> prima di ricevere l'ACK:</p>
+<div class="formula">E_con_retry = (k+1) * E_tx(request) + E_rx(ACK)</div>
+<p>Ogni ritrasmissione aggiunge un E<sub>tx</sub>. L'ACK viene ricevuto una sola volta (quando finalmente arriva).</p>
+
+<!-- ============================================================ -->
+<h2>13. Riepilogo Rapido per l'Esame</h2>
+
+<div class="box info">
+<div class="box-title">Checklist CoAP</div>
+<ul>
+<li>CoAP = <b>REST su UDP</b>, header <b>4 byte</b></li>
+<li><b>CON</b> = affidabile (richiede ACK), <b>NON</b> = best-effort</li>
+<li><b>Token</b> = lega request a response; <b>Message ID</b> = matching CON/ACK + dedup</li>
+<li>Piggybacked = <b>2 msg</b>, Separate = <b>4 msg</b></li>
+<li>Observe = subscribe a una risorsa, notifiche push dal server</li>
+<li>Block2: campi <b>NUM, M, SZX</b> (size = 2^(SZX+4))</li>
+<li>Discovery: <code>GET /.well-known/core</code></li>
+<li>Retransmission: timeout in <b>[2s, 3s]</b>, raddoppia, <b>MAX_RETRANSMIT=4</b> (5 invii totali)</li>
+<li>Energia piggybacked: <b>E_tx + E_rx</b></li>
+<li>Energia separate: <b>E_tx + E_rx + E_rx + E_tx</b></li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Wired Connectivity — IoT</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--card:#1c2128;--card2:#21262d;--ink:#e6edf3;--soft:#8b949e;--line:#30363d;--accent:#58a6ff;--ok:#3fb950;--warn:#e3b341;--no:#ff7b72}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Spline Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:clamp(16px,4vw,48px)}
+.wrap{max-width:800px;margin:0 auto}
+h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(28px,6vw,42px);margin-bottom:8px}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:36px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;font-weight:700;margin:24px 0 10px}
+p{margin-bottom:14px;font-size:15px;color:var(--soft)}
+p b,li b{color:var(--ink)}
+a{color:var(--accent)}
+.back{display:inline-block;margin-bottom:20px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 13px;border-radius:10px}
+.back:hover{border-color:var(--accent);color:var(--accent)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.box.warn{border-left:3px solid var(--warn)}
+.box.info{border-left:3px solid var(--accent)}
+.box.danger{border-left:3px solid var(--no)}
+.box-title{font-weight:700;font-size:14px;margin-bottom:8px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{padding:10px 12px;border:1px solid var(--line);text-align:left}
+th{background:var(--card2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td{color:var(--soft)}
+td b{color:var(--ink)}
+code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--card2);padding:2px 6px;border-radius:4px;color:var(--accent)}
+ul,ol{margin:10px 0 14px 20px;font-size:15px;color:var(--soft)}
+li{margin-bottom:6px}
+.formula{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a href="index.html" class="back">&larr; Home</a>
+<h1>Wired Connectivity</h1>
+<p>Fieldbus, CAN Bus, PROFIBUS, Ethernet industriale e le loro evoluzioni.</p>
+
+<!-- ───────── FIELDBUS ───────── -->
+<h2>1. Fieldbus</h2>
+<p>Un <b>fieldbus</b> e' un bus di comunicazione industriale che interconnette <b>control devices</b> (PLC, controller) e <b>field devices</b> (sensori, attuatori). Sostituisce il cablaggio punto-punto con un singolo cavo condiviso.</p>
+
+<h3>Modello a 3 layer</h3>
+<p>A differenza del modello OSI a 7 livelli, i fieldbus usano un'architettura semplificata:</p>
+<table>
+<tr><th>Layer</th><th>Funzione</th></tr>
+<tr><td><b>Application</b></td><td>Semantica dei dati, comandi, diagnostica</td></tr>
+<tr><td><b>Data Link</b></td><td>Accesso al mezzo, framing, error detection</td></tr>
+<tr><td><b>Physical</b></td><td>Segnalazione elettrica, cavi, connettori</td></tr>
+</table>
+
+<!-- ───────── ACCESS METHODS ───────── -->
+<h2>2. Scheduled vs Random Access</h2>
+
+<div class="box info">
+<div class="box-title">Due filosofie di accesso al mezzo</div>
+<p><b>Scheduled (deterministico):</b> il tempo di accesso e' garantito e prevedibile. Ideale per applicazioni real-time.</p>
+<p><b>Random (probabilistico):</b> i nodi competono per il mezzo. Nessuna garanzia temporale, ma piu' semplice da implementare.</p>
+</div>
+
+<table>
+<tr><th>Tipo</th><th>Metodo</th><th>Caratteristiche</th></tr>
+<tr><td><b>Scheduled</b></td><td>TDMA</td><td>Slot temporali assegnati, nessuna collisione</td></tr>
+<tr><td><b>Scheduled</b></td><td>Polling</td><td>Master interroga gli slave in sequenza</td></tr>
+<tr><td><b>Random</b></td><td>CSMA</td><td>Ascolta prima di trasmettere, collisioni possibili</td></tr>
+</table>
+
+<!-- ───────── CAN BUS ───────── -->
+<h2>3. CAN Bus</h2>
+<p>Il <b>Controller Area Network</b> e' un protocollo <b>shared bus</b> sviluppato da Bosch per l'automotive. Usa <b>CSMA con priority arbitration</b> (non-destructive).</p>
+
+<h3>Arbitraggio con priorita'</h3>
+<ul>
+<li>Ogni messaggio ha un <b>identifier a 11 bit</b> (standard) o 29 bit (extended)</li>
+<li><b>Identifier piu' basso = priorita' piu' alta</b></li>
+<li>Bit <b>dominante (0)</b> vince su bit <b>recessivo (1)</b> sul bus</li>
+<li>Se due nodi trasmettono contemporaneamente, chi ha l'identifier piu' basso "vince" senza collisione distruttiva</li>
+</ul>
+
+<div class="box warn">
+<div class="box-title">Meccanismo chiave</div>
+<p>Quando un nodo trasmette un bit recessivo (1) ma legge un bit dominante (0), sa che un messaggio a priorita' piu' alta sta vincendo e si ritira. Il messaggio vincente non subisce alcun ritardo.</p>
+</div>
+
+<h3>CAN Frame (formato standard)</h3>
+<table>
+<tr><th>Campo</th><th>Dimensione</th><th>Descrizione</th></tr>
+<tr><td><b>SOF</b></td><td>1 bit</td><td>Start of Frame (dominante)</td></tr>
+<tr><td><b>Identifier</b></td><td>11 bit</td><td>Priorita' del messaggio</td></tr>
+<tr><td><b>RTR</b></td><td>1 bit</td><td>Remote Transmission Request</td></tr>
+<tr><td><b>DLC</b></td><td>4 bit</td><td>Data Length Code (0-8 byte)</td></tr>
+<tr><td><b>Data</b></td><td>0-8 Byte</td><td>Payload</td></tr>
+<tr><td><b>CRC</b></td><td>16 bit</td><td>Error detection</td></tr>
+<tr><td><b>ACK</b></td><td>2 bit</td><td>Acknowledgment slot + delimiter</td></tr>
+<tr><td><b>EOF</b></td><td>7 bit</td><td>End of Frame (recessivo)</td></tr>
+</table>
+
+<h3>Vulnerability Period</h3>
+<p>Il <b>vulnerability period</b> e' l'intervallo durante il quale puo' verificarsi una collisione. Nel CAN (e nei bus in generale):</p>
+<div class="formula">VP = 2&tau; = 2 &times; d / c</div>
+<p>Dove <b>d</b> e' la lunghezza del bus e <b>c</b> e' la velocita' di propagazione del segnale. Questo perche' nel caso peggiore un nodo all'estremo opposto inizia a trasmettere appena prima che il segnale del primo nodo lo raggiunga.</p>
+
+<!-- ───────── PROFIBUS ───────── -->
+<h2>4. PROFIBUS</h2>
+<p><b>PROFIBUS</b> (Process Field Bus) e' un protocollo master/slave basato su <b>polling</b>. Il master interroga gli slave ciclicamente.</p>
+<ul>
+<li>Velocita' fino a <b>12 Mbps</b></li>
+<li>Accesso <b>deterministico</b> (scheduled)</li>
+<li>Usato in automazione industriale e di processo</li>
+<li>Varianti: PROFIBUS DP (periferia decentralizzata), PROFIBUS PA (process automation)</li>
+</ul>
+
+<!-- ───────── ETHERNET ───────── -->
+<h2>5. Ethernet</h2>
+
+<h3>Frame Ethernet</h3>
+<table>
+<tr><th>Campo</th><th>Dimensione</th><th>Descrizione</th></tr>
+<tr><td><b>Preamble (Sync)</b></td><td>7 Byte</td><td>Sincronizzazione clock (10101010...)</td></tr>
+<tr><td><b>Frame Delimiter</b></td><td>1 Byte</td><td>Indica inizio frame (10101011)</td></tr>
+<tr><td><b>Dest Address</b></td><td>6 Byte</td><td>MAC destinazione</td></tr>
+<tr><td><b>Source Address</b></td><td>6 Byte</td><td>MAC sorgente</td></tr>
+<tr><td><b>Type / Length</b></td><td>2 Byte</td><td>Tipo protocollo o lunghezza dati</td></tr>
+<tr><td><b>Data</b></td><td>46-1500 Byte</td><td>Payload (min 46B per collision detection)</td></tr>
+<tr><td><b>FCS</b></td><td>4 Byte</td><td>Frame Check Sequence (CRC-32)</td></tr>
+</table>
+
+<h3>MAC Address</h3>
+<ul>
+<li>Indirizzo a <b>48 bit</b> (6 byte), espresso in esadecimale</li>
+<li>Primi <b>3 byte</b>: OUI (Organizationally Unique Identifier) — identifica il produttore</li>
+<li>Ultimi <b>3 byte</b>: identificativo dell'interfaccia</li>
+<li>Broadcast: <code>FF:FF:FF:FF:FF:FF</code></li>
+</ul>
+
+<h3>Evoluzione della topologia</h3>
+<table>
+<tr><th>Topologia</th><th>Modalita'</th><th>Collisioni</th></tr>
+<tr><td><b>Bus</b> (coassiale)</td><td>Half-duplex, dominio di collisione unico</td><td>Si, CSMA/CD</td></tr>
+<tr><td><b>Hub</b> (stella fisica)</td><td>Half-duplex, hub ripete su tutte le porte</td><td>Si, come bus</td></tr>
+<tr><td><b>Switch</b></td><td><b>Full-duplex</b>, forwarding intelligente</td><td><b>No</b>, ogni porta e' un dominio separato</td></tr>
+</table>
+
+<div class="box info">
+<div class="box-title">Perche' gli switch eliminano le collisioni?</div>
+<p>Ogni porta dello switch e' un dominio di collisione separato. Lo switch inoltra i frame solo sulla porta di destinazione (MAC learning), e in <b>full-duplex</b> trasmissione e ricezione avvengono contemporaneamente.</p>
+</div>
+
+<!-- ───────── INDUSTRIAL ETHERNET ───────── -->
+<h2>6. Industrial Ethernet</h2>
+<p>L'Ethernet industriale aggiunge garanzie <b>real-time</b> allo standard Ethernet. Si classifica in tre classi:</p>
+
+<table>
+<tr><th>Classe</th><th>Cycle Time</th><th>Approccio</th><th>Esempio</th></tr>
+<tr><td><b>A</b></td><td>~100 ms</td><td>TCP/IP standard, nessuna modifica HW</td><td>Modbus TCP, EtherNet/IP</td></tr>
+<tr><td><b>B</b></td><td>~10 ms</td><td>Bypass parziale dello stack TCP/IP</td><td>PROFINET RT</td></tr>
+<tr><td><b>C</b></td><td>~1 ms</td><td>HW dedicato, scheduling preciso</td><td>PROFINET IRT, EtherCAT</td></tr>
+</table>
+
+<div class="box warn">
+<div class="box-title">Classe C = Hard Real-Time</div>
+<p>Per raggiungere tempi di ciclo &le; 1 ms servono switch e NIC con hardware dedicato. Il protocollo gestisce lo scheduling a livello di chip, bypassando completamente lo stack TCP/IP.</p>
+</div>
+
+</div>
+</body>
+</html>

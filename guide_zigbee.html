@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guida IEEE 802.15.4 / ZigBee</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--card:#1c2128;--card2:#21262d;--ink:#e6edf3;--soft:#8b949e;--line:#30363d;--accent:#58a6ff;--ok:#3fb950;--warn:#e3b341;--no:#ff7b72}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Spline Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:clamp(16px,4vw,48px)}
+.wrap{max-width:800px;margin:0 auto}
+h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(28px,6vw,42px);margin-bottom:8px}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:36px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;font-weight:700;margin:24px 0 10px}
+p{margin-bottom:14px;font-size:15px;color:var(--soft)}
+p b,li b{color:var(--ink)}
+a{color:var(--accent)}
+.back{display:inline-block;margin-bottom:20px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 13px;border-radius:10px}
+.back:hover{border-color:var(--accent);color:var(--accent)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.box.warn{border-left:3px solid var(--warn)}
+.box.info{border-left:3px solid var(--accent)}
+.box.danger{border-left:3px solid var(--no)}
+.box-title{font-weight:700;font-size:14px;margin-bottom:8px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{padding:10px 12px;border:1px solid var(--line);text-align:left}
+th{background:var(--card2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td{color:var(--soft)}
+td b{color:var(--ink)}
+code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--card2);padding:2px 6px;border-radius:4px;color:var(--accent)}
+ul,ol{margin:10px 0 14px 20px;font-size:15px;color:var(--soft)}
+li{margin-bottom:6px}
+.formula{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a href="index.html" class="back">&larr; Torna alla home</a>
+
+<h1>IEEE 802.15.4 / ZigBee</h1>
+<p>Standard per <b>LR-WPAN</b> (Low-Rate Wireless Personal Area Networks): basso consumo, basso data rate, comunicazione a corto raggio. ZigBee si appoggia su 802.15.4 per PHY e MAC, aggiungendo network layer e application layer.</p>
+
+<!-- ───────── PHY LAYER ───────── -->
+<h2>1. IEEE 802.15.4 &mdash; Physical Layer</h2>
+
+<p>Lo standard definisce <b>tre bande di frequenza</b> con caratteristiche diverse:</p>
+
+<table>
+<tr><th>Banda</th><th>Canali</th><th>Data Rate</th><th>Modulazione</th><th>Regione</th></tr>
+<tr><td><b>868 MHz</b></td><td>1</td><td>20 kbps</td><td>BPSK</td><td>Europa</td></tr>
+<tr><td><b>915 MHz</b></td><td>10</td><td>40 kbps</td><td>BPSK</td><td>Nord America</td></tr>
+<tr><td><b>2.4 GHz</b></td><td>16</td><td>250 kbps</td><td>O-QPSK</td><td>Worldwide</td></tr>
+</table>
+
+<div class="box info">
+<div class="box-title">Modulazione</div>
+<p><b>BPSK</b> (Binary Phase Shift Keying) viene usata nelle bande sub-GHz (868/915 MHz) per la maggiore robustezza al rumore. <b>O-QPSK</b> (Offset Quadrature PSK) viene usata a 2.4 GHz per ottenere un data rate superiore. O-QPSK trasmette 2 bit per simbolo con transizioni di fase sfalsate, riducendo le variazioni di ampiezza.</p>
+</div>
+
+<h3>Frame PHY</h3>
+<p>La dimensione massima del frame a livello MAC (MPDU) e <b>127 byte</b>. Il PHY aggiunge un header (SHR + PHR) per sincronizzazione e lunghezza. Questo limite ridotto e coerente con l'obiettivo di basso consumo e bassa latenza.</p>
+
+<div class="formula">Max MAC frame size = 127 bytes</div>
+
+<!-- ───────── DEVICE TYPES ───────── -->
+<h2>2. Tipi di Dispositivo (MAC Layer)</h2>
+
+<p>Lo standard 802.15.4 definisce <b>tre ruoli</b>:</p>
+
+<table>
+<tr><th>Tipo</th><th>Descrizione</th><th>Capacita</th></tr>
+<tr><td><b>FFD</b></td><td>Full Function Device</td><td>Puo agire come coordinator, router o end-device. Mantiene tabelle di routing, puo parlare con qualunque altro device.</td></tr>
+<tr><td><b>RFD</b></td><td>Reduced Function Device</td><td>Puo solo parlare con un FFD (il suo parent). Non puo fare routing. Consumo minimo.</td></tr>
+<tr><td><b>PAN Coordinator</b></td><td>FFD speciale</td><td>Uno per PAN. Gestisce la rete, assegna indirizzi, genera beacon.</td></tr>
+</table>
+
+<div class="box warn">
+<div class="box-title">Attenzione</div>
+<p>Un <b>RFD</b> puo comunicare <b>solo</b> con il suo FFD parent, mai direttamente con altri RFD. In topologia star, tutti i device comunicano solo col PAN Coordinator.</p>
+</div>
+
+<!-- ───────── TOPOLOGIE ───────── -->
+<h2>3. Topologie di Rete</h2>
+
+<h3>Star Topology</h3>
+<p>Tutti i nodi comunicano direttamente con il <b>PAN Coordinator</b> centrale. Semplice ma limitata in range: ogni device deve essere nel raggio del coordinator.</p>
+
+<h3>Mesh Topology</h3>
+<p>I <b>FFD</b> possono comunicare tra loro in modalita peer-to-peer e fare routing multi-hop. Maggiore copertura e resilienza, ma piu complessita e consumo.</p>
+
+<h3>Cluster-Tree Topology</h3>
+<p>Struttura gerarchica ad albero. Il PAN Coordinator e la radice, i <b>Router</b> (FFD) formano i nodi intermedi, gli <b>End Device</b> (FFD o RFD) sono le foglie. Ogni cluster ha un cluster head (FFD). Il routing segue la struttura dell'albero.</p>
+
+<!-- ───────── BEACON MODE ───────── -->
+<h2>4. Beacon-Enabled Mode</h2>
+
+<p>Il coordinator trasmette periodicamente dei <b>beacon frame</b> che definiscono la struttura temporale della comunicazione tramite un <b>superframe</b>.</p>
+
+<h3>Struttura del Superframe</h3>
+<p>Un superframe e diviso in <b>16 slot</b> uguali e comprende tre sezioni:</p>
+
+<table>
+<tr><th>Sezione</th><th>Descrizione</th></tr>
+<tr><td><b>CAP</b> (Contention Access Period)</td><td>Accesso a contesa con CSMA/CA slotted. Tutti i device competono per trasmettere.</td></tr>
+<tr><td><b>CFP</b> (Contention Free Period)</td><td>Contiene i <b>GTS</b> (Guaranteed Time Slots), dedicati a singoli device per traffico time-critical. Assegnati dal coordinator.</td></tr>
+<tr><td><b>Inactive Period</b></td><td>Il coordinator e i device possono entrare in sleep mode per risparmiare energia.</td></tr>
+</table>
+
+<div class="box info">
+<div class="box-title">GTS &mdash; Guaranteed Time Slots</div>
+<p>Un device che necessita di banda garantita puo richiedere uno o piu <b>GTS</b> al coordinator. I GTS sono allocati nel CFP e possono essere usati in uplink o downlink. Massimo <b>7 GTS</b> per superframe. Ogni GTS occupa uno o piu dei 16 slot.</p>
+</div>
+
+<h3>Formule del Superframe</h3>
+
+<p><b>Beacon Interval (BI)</b>: intervallo tra due beacon consecutivi.</p>
+<div class="formula">BI = aBaseSuperframeDuration x 2^BO</div>
+<p>dove <b>BO</b> (Beacon Order) va da 0 a 14. <code>aBaseSuperframeDuration</code> = 960 simboli (= 15.36 ms a 2.4 GHz, dato che 1 simbolo = 16 us).</p>
+
+<p><b>Superframe Duration (SD)</b>: la parte attiva del superframe.</p>
+<div class="formula">SD = aBaseSuperframeDuration x 2^SO</div>
+<p>dove <b>SO</b> (Superframe Order) va da 0 a BO (SO &le; BO).</p>
+
+<p><b>Duty Cycle</b>: rapporto tra tempo attivo e beacon interval.</p>
+<div class="formula">Duty Cycle = SD / BI = 2^SO / 2^BO = 2^(SO - BO)</div>
+
+<div class="box warn">
+<div class="box-title">Vincolo fondamentale</div>
+<p><b>SO &le; BO</b>. Se SO = BO, non c'e periodo inattivo e il duty cycle e del 100%. Piu la differenza (BO - SO) e grande, piu il device dorme e risparmia energia.</p>
+</div>
+
+<h3>Esempio numerico</h3>
+<div class="box">
+<div class="box-title">Esercizio: BO = 6, SO = 3, banda 2.4 GHz</div>
+<p><b>BI</b> = 15.36 ms x 2^6 = 15.36 x 64 = <b>983.04 ms</b></p>
+<p><b>SD</b> = 15.36 ms x 2^3 = 15.36 x 8 = <b>122.88 ms</b></p>
+<p><b>Duty Cycle</b> = 122.88 / 983.04 = 2^(3-6) = 1/8 = <b>12.5%</b></p>
+<p><b>Slot duration</b> = SD / 16 = 122.88 / 16 = <b>7.68 ms</b></p>
+</div>
+
+<!-- ───────── NON-BEACON MODE ───────── -->
+<h2>5. Non-Beacon Enabled Mode</h2>
+
+<p>In questa modalita <b>non vengono trasmessi beacon</b>. L'accesso al canale avviene tramite <b>unslotted CSMA/CA</b>: i device trasmettono quando vogliono, previa verifica del canale libero. Il coordinator deve restare sempre attivo (no sleep), quindi il consumo e maggiore lato coordinator.</p>
+
+<!-- ───────── CSMA/CA ───────── -->
+<h2>6. Algoritmo CSMA/CA</h2>
+
+<p>L'algoritmo CSMA/CA di 802.15.4 usa tre variabili:</p>
+
+<table>
+<tr><th>Variabile</th><th>Descrizione</th><th>Valore iniziale</th></tr>
+<tr><td><b>NB</b></td><td>Numero di backoff tentati</td><td>0</td></tr>
+<tr><td><b>CW</b></td><td>Contention Window (solo slotted)</td><td>2</td></tr>
+<tr><td><b>BE</b></td><td>Backoff Exponent</td><td>macMinBE (default 3)</td></tr>
+</table>
+
+<h3>Procedura (slotted CSMA/CA)</h3>
+<ol>
+<li>Inizializza NB = 0, CW = 2, BE = macMinBE</li>
+<li>Attendi un numero random di backoff periods: <b>random(0, 2^BE - 1)</b></li>
+<li>Esegui <b>CCA</b> (Clear Channel Assessment)</li>
+<li>Se canale <b>libero</b>: CW = CW - 1. Se CW = 0, trasmetti. Altrimenti torna al punto 3.</li>
+<li>Se canale <b>occupato</b>: NB++, BE = min(BE+1, macMaxBE), CW = 2. Se NB > macMaxCSMABackoffs, <b>FAILURE</b>. Altrimenti torna al punto 2.</li>
+</ol>
+
+<div class="box info">
+<div class="box-title">CW = 2 (Contention Window)</div>
+<p>Il canale deve risultare libero per <b>2 CCA consecutivi</b> prima di trasmettere. Questo riduce la probabilita di collisione. Ogni volta che il canale risulta occupato, CW viene resettato a 2.</p>
+</div>
+
+<h3>Delay medio di backoff</h3>
+<div class="formula">Average backoff delay = (2^BE - 1) / 2 backoff periods</div>
+<p>Il backoff e uniformemente distribuito in [0, 2^BE - 1], quindi il valore atteso e la meta del range.</p>
+
+<h3>Probabilita di accesso al primo tentativo</h3>
+<p>Se <b>p</b> e la probabilita che il canale sia occupato in un singolo CCA, la probabilita di trasmettere al primo tentativo (due CCA consecutive libere):</p>
+<div class="formula">P(accesso al 1o tentativo) = (1 - p)^2</div>
+<p>Perche servono CW = 2 CCA con esito "libero", ciascuna con probabilita (1 - p), eventi indipendenti.</p>
+
+<div class="box">
+<div class="box-title">Esempio: p = 0.3</div>
+<p>P(primo tentativo) = (1 - 0.3)^2 = 0.7^2 = <b>0.49</b> (49%)</p>
+<p>P(fallimento primo tentativo) = 1 - 0.49 = <b>0.51</b></p>
+</div>
+
+<!-- ───────── ZIGBEE NETWORK LAYER ───────── -->
+<h2>7. ZigBee &mdash; Network Layer</h2>
+
+<p>ZigBee aggiunge sopra 802.15.4 un <b>network layer</b> con indirizzamento, routing e gestione della rete. Definisce tre tipi di device (distinti da quelli 802.15.4):</p>
+
+<table>
+<tr><th>ZigBee Device</th><th>Ruolo 802.15.4</th><th>Descrizione</th></tr>
+<tr><td><b>ZigBee Coordinator</b></td><td>PAN Coordinator (FFD)</td><td>Forma la rete, assegna indirizzi, uno per rete</td></tr>
+<tr><td><b>ZigBee Router</b></td><td>FFD</td><td>Inoltra pacchetti, puo accettare associazioni da nuovi device</td></tr>
+<tr><td><b>ZigBee End Device</b></td><td>FFD o RFD</td><td>Non fa routing, comunica solo col parent. Puo dormire.</td></tr>
+</table>
+
+<!-- ───────── ROUTING ───────── -->
+<h2>8. Routing: AODV vs Cluster-Tree</h2>
+
+<h3>AODV (Ad-hoc On-demand Distance Vector)</h3>
+<p>Protocollo di routing <b>reattivo</b>: i percorsi vengono scoperti solo quando servono.</p>
+<ol>
+<li><b>Route Discovery</b>: il nodo sorgente fa broadcast di un <b>RREQ</b> (Route Request) in flooding</li>
+<li>I nodi intermedi memorizzano il reverse path e ri-trasmettono il RREQ</li>
+<li>Il nodo destinazione (o un nodo con route valida) risponde con un <b>RREP</b> (Route Reply) unicast lungo il reverse path</li>
+<li>Il percorso viene mantenuto finche e attivo; se un link si rompe, si genera un <b>RERR</b> (Route Error)</li>
+</ol>
+
+<div class="box info">
+<div class="box-title">Caratteristiche AODV</div>
+<ul>
+<li>Trova il percorso <b>piu breve</b> (in hop)</li>
+<li>Alto <b>signaling overhead</b> per la fase di discovery (flooding di RREQ)</li>
+<li>Adatto a reti mesh con topologia dinamica</li>
+<li>Supporta multipath e route repair</li>
+</ul>
+</div>
+
+<h3>Cluster-Tree Routing</h3>
+<p>Routing <b>basato sugli indirizzi</b> assegnati gerarchicamente. Non richiede signaling di discovery: ogni nodo puo determinare il next hop calcolando se la destinazione e nel suo sotto-albero o meno.</p>
+<ul>
+<li>Se la destinazione e nel sotto-albero del nodo corrente: inoltra al figlio appropriato</li>
+<li>Altrimenti: inoltra al parent</li>
+</ul>
+
+<div class="box warn">
+<div class="box-title">AODV vs Tree Routing: Signaling Overhead</div>
+<p><b>AODV</b> ha un overhead di signaling significativamente maggiore del tree routing, perche deve fare flooding di RREQ sulla rete. Il <b>tree routing</b> non ha bisogno di messaggi di discovery: il percorso e deterministico in base agli indirizzi. Tuttavia, il tree routing non trova necessariamente il percorso piu breve (il pacchetto deve seguire l'albero).</p>
+</div>
+
+<!-- ───────── CLUSTER-TREE ADDRESSING ───────── -->
+<h2>9. Indirizzamento Cluster-Tree</h2>
+
+<p>Nel cluster-tree ZigBee, gli indirizzi vengono assegnati gerarchicamente. La rete e parametrizzata da:</p>
+<ul>
+<li><b>Dm</b> = numero massimo di figli per nodo (inclusi router ed end device)</li>
+<li><b>Rm</b> = numero massimo di figli router per nodo</li>
+<li><b>Lm</b> = profondita massima della rete</li>
+</ul>
+
+<h3>Calcolo dello spazio indirizzi A(d)</h3>
+<p>La funzione <b>A(d)</b> rappresenta il numero di indirizzi assegnabili al sotto-albero di un nodo a profondita d:</p>
+
+<div class="formula">A(d) = 1 + (Dm - Rm) + Rm x (1 + A(d+1))<br><br>Base: A(Lm) = 1 + (Dm - Rm) = 1 + numero end-device figli</div>
+
+<p>Semplificando:</p>
+<div class="formula">A(d) = 1 + Dm + Rm x A(d+1)</div>
+
+<p>L'indirizzo del <b>k-esimo figlio router</b> di un nodo con indirizzo <code>Aparent</code> a profondita d:</p>
+<div class="formula">A_child_router(k) = Aparent + 1 + (k - 1) x A(d + 1)</div>
+
+<p>L'indirizzo del <b>j-esimo figlio end-device</b>:</p>
+<div class="formula">A_child_enddevice(j) = Aparent + Rm x A(d + 1) + j</div>
+
+<div class="box">
+<div class="box-title">Esempio: Dm = 4, Rm = 2, Lm = 3</div>
+<p><b>A(3)</b> = 1 + (4 - 2) = <b>3</b> (foglia: se stesso + 2 end device figli)</p>
+<p><b>A(2)</b> = 1 + 4 + 2 x 3 = <b>11</b></p>
+<p><b>A(1)</b> = 1 + 4 + 2 x 11 = <b>27</b></p>
+<p><b>A(0)</b> = 1 + 4 + 2 x 27 = <b>59</b></p>
+<p>Il coordinator (profondita 0, indirizzo 0) gestisce 59 indirizzi totali nella rete.</p>
+<p>Il primo figlio router del coordinator ha indirizzo: 0 + 1 + 0 x 27 = <b>1</b></p>
+<p>Il secondo figlio router del coordinator ha indirizzo: 0 + 1 + 1 x 27 = <b>28</b></p>
+<p>Il primo figlio end-device del coordinator ha indirizzo: 0 + 2 x 27 + 1 = <b>55</b></p>
+</div>
+
+<!-- ───────── ENERGIA ───────── -->
+<h2>10. Considerazioni Energetiche</h2>
+
+<p>Il consumo energetico e centrale nel design di reti 802.15.4/ZigBee:</p>
+
+<div class="box">
+<div class="box-title">Bilancio energetico di un Mote (End Device)</div>
+<ul>
+<li><b>Sleep</b>: consumo dell'ordine di uA (micro-ampere)</li>
+<li><b>Active (TX/RX)</b>: consumo dell'ordine di mA (milli-ampere)</li>
+<li>L'energia totale dipende dal <b>duty cycle</b>: piu il device dorme, piu dura la batteria</li>
+<li>Formula energia: <code>E = P_active x t_active + P_sleep x t_sleep</code></li>
+</ul>
+</div>
+
+<div class="box">
+<div class="box-title">Bilancio energetico del Coordinator</div>
+<ul>
+<li>In <b>beacon-enabled</b>: puo dormire nel periodo inattivo</li>
+<li>In <b>non-beacon</b>: deve restare sempre attivo (consumo maggiore)</li>
+<li>Il coordinator gestisce anche l'assegnazione dei GTS e il polling degli end device</li>
+</ul>
+</div>
+
+<!-- ───────── ESERCIZI TIPICI ───────── -->
+<h2>11. Esercizi Tipici d'Esame</h2>
+
+<div class="box info">
+<div class="box-title">Tipologie ricorrenti</div>
+<ol>
+<li><b>Calcolo BI, SD, Duty Cycle</b>: dati BO e SO, calcolare i tempi e il duty cycle</li>
+<li><b>Slot assignment e GTS</b>: determinare quanti slot GTS servono per un certo data rate, verificare che entrino nel CFP</li>
+<li><b>Energia mote/coordinator</b>: dato un duty cycle e correnti TX/RX/sleep, calcolare la durata della batteria</li>
+<li><b>CSMA/CA</b>: calcolare probabilita di accesso, delay medio, numero medio di tentativi</li>
+<li><b>Cluster-tree addressing</b>: dato Dm, Rm, Lm, calcolare A(d) e gli indirizzi dei nodi</li>
+<li><b>Confronto AODV vs Tree routing</b>: analizzare overhead, lunghezza del percorso, pro/contro</li>
+</ol>
+</div>
+
+<div class="box danger">
+<div class="box-title">Errori comuni</div>
+<ul>
+<li>Confondere <b>BO</b> e <b>SO</b>: BO controlla BI (intervallo tra beacon), SO controlla SD (parte attiva)</li>
+<li>Dimenticare che <b>CW = 2</b>: servono due CCA liberi, non uno</li>
+<li>Confondere i device types di <b>802.15.4</b> (FFD/RFD) con quelli di <b>ZigBee</b> (Coordinator/Router/End Device)</li>
+<li>Nel cluster-tree addressing, confondere Dm (figli totali) con Rm (figli router)</li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<title>Bluetooth / BLE</title>
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--card:#1c2128;--card2:#21262d;--ink:#e6edf3;--soft:#8b949e;--line:#30363d;--accent:#58a6ff;--ok:#3fb950;--warn:#e3b341;--no:#ff7b72}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Spline Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:clamp(16px,4vw,48px)}
+.wrap{max-width:800px;margin:0 auto}
+h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(28px,6vw,42px);margin-bottom:8px}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:36px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;font-weight:700;margin:24px 0 10px}
+p{margin-bottom:14px;font-size:15px;color:var(--soft)}
+p b,li b{color:var(--ink)}
+a{color:var(--accent)}
+.back{display:inline-block;margin-bottom:20px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 13px;border-radius:10px}
+.back:hover{border-color:var(--accent);color:var(--accent)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.box.warn{border-left:3px solid var(--warn)}
+.box.info{border-left:3px solid var(--accent)}
+.box.danger{border-left:3px solid var(--no)}
+.box-title{font-weight:700;font-size:14px;margin-bottom:8px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{padding:10px 12px;border:1px solid var(--line);text-align:left}
+th{background:var(--card2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td{color:var(--soft)}td b{color:var(--ink)}
+code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--card2);padding:2px 6px;border-radius:4px;color:var(--accent)}
+ul,ol{margin:10px 0 14px 20px;font-size:15px;color:var(--soft)}
+li{margin-bottom:6px}
+.formula{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a href="index.html" class="back">&larr; Home</a>
+
+<h1>Bluetooth / BLE</h1>
+<p>From Classic Bluetooth to Bluetooth Low Energy: radio fundamentals, network topologies, packet formats, and low-power mechanisms for IoT.</p>
+
+<!-- ===== CLASSIC BT ===== -->
+<h2>1. Classic Bluetooth &mdash; Radio Basics</h2>
+
+<p>Classic Bluetooth operates in the <b>ISM 2.4 GHz</b> band (2.400&ndash;2.4835 GHz), which is license-free and shared with Wi-Fi, ZigBee, and microwave ovens.</p>
+
+<ul>
+    <li><b>79 channels</b>, each 1 MHz wide</li>
+    <li>Modulation: <b>G-FSK</b> (Gaussian Frequency-Shift Keying)</li>
+    <li>Base data rate: <b>1 Mbps</b></li>
+    <li>Enhanced Data Rate (EDR): 2 Mbps (pi/4-DQPSK) or 3 Mbps (8-DPSK)</li>
+</ul>
+
+<h3>Frequency Hopping Spread Spectrum (FHSS)</h3>
+<p>Classic BT uses <b>Adaptive Frequency Hopping (AFH)</b> to combat interference. The radio hops across channels at a rate of <b>1600 hops/second</b>, meaning each time slot lasts <b>625 &mu;s</b>. The hopping sequence is determined by the master's clock and device address.</p>
+
+<div class="box info">
+    <div class="box-title">Why Frequency Hopping?</div>
+    <p>If a channel is jammed or noisy, the system quickly moves to another one. AFH can additionally blacklist bad channels, keeping only the clean ones in the hopping sequence.</p>
+</div>
+
+<!-- ===== DEVICE CLASSES ===== -->
+<h2>2. Device Power Classes</h2>
+
+<table>
+    <tr><th>Class</th><th>Max Power</th><th>Typical Range</th><th>Use Case</th></tr>
+    <tr><td><b>Class 1</b></td><td>100 mW (20 dBm)</td><td>~100 m</td><td>Industrial, USB dongles</td></tr>
+    <tr><td><b>Class 2</b></td><td>2.5 mW (4 dBm)</td><td>~10 m</td><td>Smartphones, headsets (most common)</td></tr>
+    <tr><td><b>Class 3</b></td><td>1 mW (0 dBm)</td><td>~1 m</td><td>Very short range, rare</td></tr>
+</table>
+
+<!-- ===== PICONET ===== -->
+<h2>3. Piconet &amp; Scatternet</h2>
+
+<p>A <b>piconet</b> is the basic Bluetooth network topology. It consists of:</p>
+<ul>
+    <li><b>1 Master</b> &mdash; controls the piconet, sets the clock and hopping sequence</li>
+    <li>Up to <b>7 active slaves</b> (addressed with a 3-bit Active Member Address, AMA)</li>
+    <li>Up to <b>255 parked slaves</b> (addressed with an 8-bit Parked Member Address, PMA) &mdash; they stay synchronized but cannot exchange data until un-parked</li>
+</ul>
+
+<div class="box warn">
+    <div class="box-title">Scheduled Access (Polling)</div>
+    <p>Classic Bluetooth uses a <b>polling-based</b> (scheduled) access scheme. Slaves can only transmit when the master explicitly polls them. The master transmits in even-numbered time slots, slaves respond in odd-numbered slots. This is <b>Time Division Duplex (TDD)</b>.</p>
+</div>
+
+<p>A <b>scatternet</b> is formed when a device participates in more than one piconet (e.g., slave in one, master in another). A device can be master in only one piconet at a time.</p>
+
+<!-- ===== SCO vs ACL ===== -->
+<h2>4. Link Types: SCO vs ACL</h2>
+
+<table>
+    <tr><th>Feature</th><th>SCO (Synchronous Connection-Oriented)</th><th>ACL (Asynchronous Connection-Less)</th></tr>
+    <tr><td><b>Traffic</b></td><td>Real-time voice/audio</td><td>Data (best-effort)</td></tr>
+    <tr><td><b>Bandwidth</b></td><td>Reserved (64 kbps per link)</td><td>Variable, up to full capacity</td></tr>
+    <tr><td><b>Retransmission</b></td><td>No (latency-sensitive)</td><td>Yes (ARQ for reliability)</td></tr>
+    <tr><td><b>Slots</b></td><td>Fixed, periodic intervals</td><td>Uses remaining slots after SCO</td></tr>
+    <tr><td><b>Max links</b></td><td>3 SCO links per piconet</td><td>1 ACL link per slave</td></tr>
+</table>
+
+<!-- ===== PACKET FORMAT ===== -->
+<h2>5. Classic BT Packet Format</h2>
+
+<p>Every Bluetooth packet has three main fields:</p>
+<ol>
+    <li><b>Access Code</b> (72 bits) &mdash; synchronization, piconet identification (derived from master's address)</li>
+    <li><b>Header</b> (54 bits) &mdash; contains AM_ADDR (3 bits), packet type (4 bits), flow control, ARQ, sequence number, HEC (8-bit header error check). The 18-bit header is encoded with 1/3 FEC &rarr; 54 bits.</li>
+    <li><b>Payload</b> (0&ndash;2745 bits) &mdash; depends on packet type; can span 1, 3, or 5 time slots</li>
+</ol>
+
+<!-- ===== LOW POWER MODES ===== -->
+<h2>6. Low Power Modes</h2>
+
+<p>Classic BT defines three power-saving modes for slaves:</p>
+
+<table>
+    <tr><th>Mode</th><th>Description</th><th>Latency</th></tr>
+    <tr><td><b>Hold</b></td><td>Slave stops ACL traffic for a negotiated period, keeps its AMA. Useful for temporary pauses.</td><td>Medium</td></tr>
+    <tr><td><b>Sniff</b></td><td>Slave listens only at fixed <b>sniff intervals</b> instead of every slot. Reduces duty cycle significantly.</td><td>Configurable</td></tr>
+    <tr><td><b>Park</b></td><td>Slave gives up its AMA, gets a PMA. Lowest power. Must be un-parked to communicate. Allows &gt;7 devices in the piconet.</td><td>High</td></tr>
+</table>
+
+<div class="box info">
+    <div class="box-title">Power Saving Ranking</div>
+    <p><b>Park</b> saves the most power (deepest sleep), followed by <b>Sniff</b>, then <b>Hold</b>. Sniff is the most commonly used mode in practice (e.g., wireless mice, keyboards).</p>
+</div>
+
+<!-- ===== BLE ===== -->
+<h2>7. Bluetooth Low Energy (BLE)</h2>
+
+<p>BLE was introduced in <b>Bluetooth 4.0</b> as a completely separate protocol optimized for IoT: low duty-cycle, small bursts of data, coin-cell battery operation.</p>
+
+<h3>Radio &amp; Channels</h3>
+<ul>
+    <li><b>40 channels</b>, each 2 MHz wide (vs 79 &times; 1 MHz in Classic)</li>
+    <li><b>3 advertising channels</b> (ch 37, 38, 39) &mdash; placed to avoid Wi-Fi channels 1, 6, 11</li>
+    <li><b>37 data channels</b> &mdash; used after connection is established, with adaptive frequency hopping</li>
+</ul>
+
+<h3>PHY Modes (BLE 5.0+)</h3>
+
+<table>
+    <tr><th>PHY</th><th>Data Rate</th><th>Range</th><th>Notes</th></tr>
+    <tr><td><b>LE 1M</b></td><td>1 Mbps</td><td>Standard</td><td>Mandatory, same as BLE 4.x</td></tr>
+    <tr><td><b>LE 2M</b></td><td>2 Mbps</td><td>Shorter</td><td>Higher throughput, lower time-on-air</td></tr>
+    <tr><td><b>LE Coded (S=2)</b></td><td>500 kbps</td><td>~2x</td><td>FEC coding for extended range</td></tr>
+    <tr><td><b>LE Coded (S=8)</b></td><td>125 kbps</td><td>~4x</td><td>Maximum range (up to 4x vs LE 1M)</td></tr>
+</table>
+
+<!-- ===== ADVERTISING ===== -->
+<h2>8. BLE Advertising</h2>
+
+<p>Advertising is the primary discovery mechanism in BLE. A device broadcasts <b>advertising packets</b> on the 3 advertising channels in sequence.</p>
+
+<ul>
+    <li><b>Advertising interval:</b> configurable from <b>20 ms</b> to <b>10.24 s</b> (plus a random 0&ndash;10 ms delay to avoid collisions)</li>
+    <li>Shorter interval = faster discovery but higher energy consumption</li>
+</ul>
+
+<h3>Advertising Types</h3>
+<table>
+    <tr><th>Type</th><th>Connectable</th><th>Scannable</th><th>Use Case</th></tr>
+    <tr><td><b>ADV_IND</b></td><td>Yes</td><td>Yes</td><td>General connectable (most common)</td></tr>
+    <tr><td><b>ADV_DIRECT_IND</b></td><td>Yes (directed)</td><td>No</td><td>Fast reconnection to known peer</td></tr>
+    <tr><td><b>ADV_NONCONN_IND</b></td><td>No</td><td>No</td><td>Beacons (iBeacon, Eddystone), broadcast-only</td></tr>
+    <tr><td><b>ADV_SCAN_IND</b></td><td>No</td><td>Yes</td><td>Broadcast with extra data via scan response</td></tr>
+</table>
+
+<div class="box warn">
+    <div class="box-title">Non-connectable Advertising</div>
+    <p>Devices like <b>beacons</b> use non-connectable advertising: they broadcast data (e.g., UUID, sensor readings) without ever forming a connection. This is the simplest and most energy-efficient BLE mode.</p>
+</div>
+
+<!-- ===== ATT / GATT ===== -->
+<h2>9. ATT &amp; GATT</h2>
+
+<h3>ATT (Attribute Protocol)</h3>
+<p>ATT defines a simple <b>client-server</b> model. The server holds a flat table of <b>attributes</b>, each with:</p>
+<ul>
+    <li><b>Handle</b> (16-bit) &mdash; unique identifier</li>
+    <li><b>Type</b> (UUID) &mdash; what kind of attribute</li>
+    <li><b>Value</b> &mdash; the actual data</li>
+    <li><b>Permissions</b> &mdash; read, write, notify, etc.</li>
+</ul>
+
+<h3>GATT (Generic Attribute Profile)</h3>
+<p>GATT organizes ATT attributes into a hierarchy:</p>
+<ul>
+    <li><b>Profile</b> &mdash; collection of services for a use case (e.g., Heart Rate Profile)</li>
+    <li><b>Service</b> &mdash; group of related characteristics (e.g., Heart Rate Service)</li>
+    <li><b>Characteristic</b> &mdash; a single data point with value + properties (read/write/notify/indicate)</li>
+    <li><b>Descriptor</b> &mdash; metadata about a characteristic (e.g., CCCD to enable notifications)</li>
+</ul>
+
+<div class="box info">
+    <div class="box-title">Notify vs Indicate</div>
+    <p><b>Notify</b> = server pushes data to client, no acknowledgment required. <b>Indicate</b> = same but with acknowledgment. Notify is faster; Indicate is more reliable.</p>
+</div>
+
+<!-- ===== BLE 5.0 ===== -->
+<h2>10. BLE 5.0 Highlights</h2>
+
+<ul>
+    <li><b>4x range</b> via LE Coded PHY (S=8)</li>
+    <li><b>2x speed</b> via LE 2M PHY</li>
+    <li><b>8x advertising data</b> with extended advertising (up to 255 bytes per PDU, chained)</li>
+    <li><b>Advertising Extensions</b>: advertising on data channels (not just ch 37/38/39)</li>
+    <li><b>BLE Mesh</b> (introduced alongside 5.0): managed flooding-based mesh networking over BLE, enabling large-scale device networks (e.g., smart lighting)</li>
+</ul>
+
+<div class="box info">
+    <div class="box-title">BLE Mesh</div>
+    <p>BLE Mesh uses a <b>managed flooding</b> approach: messages are broadcast and rebroadcast by relay nodes. It does not use routing tables. Features include publish/subscribe messaging, provisioning, and security via network/application keys.</p>
+</div>
+
+<!-- ===== SUMMARY ===== -->
+<h2>11. Classic BT vs BLE Summary</h2>
+
+<table>
+    <tr><th>Feature</th><th>Classic BT</th><th>BLE</th></tr>
+    <tr><td><b>Channels</b></td><td>79 (1 MHz each)</td><td>40 (2 MHz each)</td></tr>
+    <tr><td><b>Data Rate</b></td><td>1&ndash;3 Mbps</td><td>125 kbps &ndash; 2 Mbps</td></tr>
+    <tr><td><b>Topology</b></td><td>Piconet (1 master + 7 slaves)</td><td>Star, Mesh (BLE 5.0)</td></tr>
+    <tr><td><b>Access</b></td><td>Scheduled (polling, TDD)</td><td>Advertising + connection events</td></tr>
+    <tr><td><b>Power</b></td><td>Higher</td><td>Ultra-low (coin cell friendly)</td></tr>
+    <tr><td><b>Latency</b></td><td>~100 ms</td><td>~6 ms (connection)</td></tr>
+    <tr><td><b>Use Case</b></td><td>Audio streaming, file transfer</td><td>Sensors, beacons, wearables</td></tr>
+</table>
+
+</div>
+</body>
+</html>

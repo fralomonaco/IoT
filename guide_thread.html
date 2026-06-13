@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<title>Thread / 6LoWPAN</title>
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--card:#1c2128;--card2:#21262d;--ink:#e6edf3;--soft:#8b949e;--line:#30363d;--accent:#58a6ff;--ok:#3fb950;--warn:#e3b341;--no:#ff7b72}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Spline Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:clamp(16px,4vw,48px)}
+.wrap{max-width:800px;margin:0 auto}
+h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(28px,6vw,42px);margin-bottom:8px}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:36px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;font-weight:700;margin:24px 0 10px}
+p{margin-bottom:14px;font-size:15px;color:var(--soft)}
+p b,li b{color:var(--ink)}
+a{color:var(--accent)}
+.back{display:inline-block;margin-bottom:20px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 13px;border-radius:10px}
+.back:hover{border-color:var(--accent);color:var(--accent)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.box.warn{border-left:3px solid var(--warn)}
+.box.info{border-left:3px solid var(--accent)}
+.box.danger{border-left:3px solid var(--no)}
+.box-title{font-weight:700;font-size:14px;margin-bottom:8px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{padding:10px 12px;border:1px solid var(--line);text-align:left}
+th{background:var(--card2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td{color:var(--soft)}td b{color:var(--ink)}
+code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--card2);padding:2px 6px;border-radius:4px;color:var(--accent)}
+ul,ol{margin:10px 0 14px 20px;font-size:15px;color:var(--soft)}
+li{margin-bottom:6px}
+.formula{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a href="index.html" class="back">&larr; Home</a>
+
+<h1>Thread / 6LoWPAN</h1>
+<p>Thread is a mesh networking protocol built on IEEE 802.15.4 and 6LoWPAN, designed for reliable, low-power IoT communication with native IPv6 support.</p>
+
+<!-- ===== THREAD STACK ===== -->
+<h2>1. Thread Protocol Stack</h2>
+
+<p>Thread layers its stack as follows:</p>
+
+<table>
+    <tr><th>Layer</th><th>Protocol</th><th>Role</th></tr>
+    <tr><td><b>Application</b></td><td>CoAP, custom</td><td>Application-level messaging</td></tr>
+    <tr><td><b>Security</b></td><td>DTLS</td><td>End-to-end encryption over UDP</td></tr>
+    <tr><td><b>Transport</b></td><td>UDP</td><td>Lightweight transport (no TCP overhead)</td></tr>
+    <tr><td><b>Routing</b></td><td>Distance Vector (DV)</td><td>Mesh routing between Thread routers</td></tr>
+    <tr><td><b>Adaptation</b></td><td>6LoWPAN</td><td>IPv6 header compression &amp; fragmentation</td></tr>
+    <tr><td><b>MAC / PHY</b></td><td>IEEE 802.15.4</td><td>2.4 GHz, 250 kbps, 16 channels</td></tr>
+</table>
+
+<div class="box info">
+    <div class="box-title">Why UDP and not TCP?</div>
+    <p>TCP's connection setup, flow control, and retransmissions add too much overhead for constrained IoT devices. Thread uses <b>UDP</b> for lightweight messaging and <b>DTLS</b> (Datagram TLS) for security on top of it.</p>
+</div>
+
+<!-- ===== DEVICE TYPES ===== -->
+<h2>2. Thread Device Types</h2>
+
+<h3>Full Thread Devices (FTD)</h3>
+<p>FTDs keep their radio on at all times and maintain the routing infrastructure:</p>
+<ul>
+    <li><b>Router</b> &mdash; forwards packets for other devices, participates in DV routing, can accept child connections</li>
+    <li><b>Leader</b> &mdash; a single router elected to manage the network: assigns Router IDs, distributes network data. If it fails, another router is elected automatically.</li>
+    <li><b>REED</b> (Router-Eligible End Device) &mdash; capable of becoming a router but currently acts as an end device. Promotes itself when the network needs more routers.</li>
+    <li><b>FED</b> (Full End Device) &mdash; FTD that never becomes a router, radio always on, communicates through a parent router</li>
+</ul>
+
+<h3>Minimal Thread Devices (MTD)</h3>
+<p>MTDs are power-constrained and communicate only through a parent router:</p>
+<ul>
+    <li><b>MED</b> (Minimal End Device) &mdash; radio always on, no routing, transceiver enabled</li>
+    <li><b>SED</b> (Sleepy End Device) &mdash; radio off most of the time, wakes periodically to poll parent for buffered messages</li>
+    <li><b>SSED</b> (Synchronized Sleepy End Device) &mdash; like SED but uses CSL (Coordinated Sampled Listening) for even lower power: parent transmits at scheduled times, SSED only wakes to listen at those times</li>
+</ul>
+
+<h3>Border Router</h3>
+<p>The <b>Border Router</b> connects the Thread mesh to external IP networks (Wi-Fi, Ethernet). It translates between Thread's mesh and the wider Internet, enabling cloud connectivity.</p>
+
+<div class="box warn">
+    <div class="box-title">Leader vs Border Router</div>
+    <p>The Leader manages <b>internal</b> network state (router IDs, network data). The Border Router handles <b>external</b> connectivity. They can be the same physical device or different ones.</p>
+</div>
+
+<!-- ===== 6LoWPAN ===== -->
+<h2>3. 6LoWPAN</h2>
+
+<p><b>6LoWPAN</b> = IPv6 over Low-Power Wireless Personal Area Networks. It is the adaptation layer that makes IPv6 feasible over IEEE 802.15.4's tiny frames (127-byte MTU).</p>
+
+<h3>The Problem</h3>
+<p>A standard IPv6 header is <b>40 bytes</b>. An 802.15.4 frame payload is at most ~81 bytes after MAC headers. Add 8 bytes for UDP and you have only ~33 bytes left for data &mdash; unacceptable.</p>
+
+<h3>Header Compression (IPHC)</h3>
+<p>6LoWPAN compresses IPv6 + UDP headers dramatically:</p>
+<ul>
+    <li>IPv6 header: <b>40 bytes &rarr; as few as ~2 bytes</b> (best case, link-local)</li>
+    <li>UDP header: <b>8 bytes &rarr; ~4 bytes</b></li>
+    <li>Combined: <b>48 bytes &rarr; ~7 bytes</b> typical</li>
+</ul>
+
+<div class="box info">
+    <div class="box-title">How Compression Works</div>
+    <p>Fields that can be inferred are elided: <b>version</b> (always 6), <b>traffic class/flow label</b> (usually 0), <b>addresses</b> (derived from 802.15.4 MAC addresses or context). Only fields that vary are transmitted.</p>
+</div>
+
+<h3>Fragmentation</h3>
+<p>IPv6 requires a minimum MTU of <b>1280 bytes</b>, but 802.15.4 supports only ~81 bytes payload. 6LoWPAN handles this with <b>layer-2 fragmentation</b>:</p>
+<ul>
+    <li>First fragment contains a <b>FRAG1 header</b> (4 bytes): datagram size + datagram tag</li>
+    <li>Subsequent fragments use a <b>FRAGN header</b> (5 bytes): adds an offset field</li>
+    <li>Reassembly happens at the destination's 6LoWPAN layer</li>
+</ul>
+
+<!-- ===== IPv6 ADDRESSING ===== -->
+<h2>4. IPv6 Addressing in Thread</h2>
+
+<p>IPv6 addresses are <b>128 bits</b> (16 bytes), written as eight groups of four hex digits: <code>fe80::1234:5678:abcd:ef01</code>.</p>
+
+<h3>Address Types Used in Thread</h3>
+<ul>
+    <li><b>Link-Local</b> (<code>fe80::/10</code>) &mdash; single-hop communication, derived from MAC address (EUI-64)</li>
+    <li><b>Mesh-Local</b> (<code>fd00::/8</code>, ULA) &mdash; reachable within the entire Thread mesh, prefix assigned by Leader</li>
+    <li><b>Global Unicast</b> &mdash; routable on the Internet, obtained via Border Router</li>
+    <li><b>Multicast</b> &mdash; <code>ff02::1</code> (link-local all nodes), <code>ff03::1</code> (mesh-local all nodes), etc.</li>
+</ul>
+
+<h3>RLOC16</h3>
+<p>The <b>RLOC16</b> (Routing Locator, 16-bit) encodes a device's position in the mesh:</p>
+
+<div class="formula">RLOC16 = (Router ID &times; 64) + Child ID</div>
+
+<ul>
+    <li><b>Router ID</b> (6 bits, 0&ndash;62): assigned by the Leader, identifies the router</li>
+    <li><b>Child ID</b> (6 bits, 0&ndash;511): 0 for routers themselves, 1+ for their children</li>
+    <li>RLOC16 is embedded in the mesh-local address as the last 16 bits: <code>fdXX::ff:fe00:RLOC16</code></li>
+</ul>
+
+<div class="box warn">
+    <div class="box-title">RLOC vs EID</div>
+    <p><b>RLOC</b> changes when a device changes parent or becomes a router. <b>EID</b> (Endpoint Identifier) is a stable mesh-local address that stays the same &mdash; used by applications.</p>
+</div>
+
+<!-- ===== DV ROUTING ===== -->
+<h2>5. Distance Vector Routing</h2>
+
+<p>Thread routers use <b>Distance Vector (DV)</b> routing based on the <b>Bellman-Ford</b> algorithm to build routing tables.</p>
+
+<h3>How It Works</h3>
+<ol>
+    <li>Each router maintains a table: <b>(destination, cost, next hop)</b></li>
+    <li>Routers periodically exchange their routing tables with direct neighbors</li>
+    <li>Upon receiving a neighbor's table, a router checks if a better path exists via that neighbor</li>
+    <li>Convergence: the process repeats until no more improvements are found</li>
+</ol>
+
+<h3>Link Cost</h3>
+<p>Link cost is determined by the <b>link margin</b> (received signal strength above the receiver sensitivity threshold):</p>
+
+<table>
+    <tr><th>Link Margin</th><th>Link Cost</th><th>Quality</th></tr>
+    <tr><td><b>&gt; 20 dB</b></td><td>1</td><td>Excellent</td></tr>
+    <tr><td><b>&gt; 10 dB</b></td><td>2</td><td>Good</td></tr>
+    <tr><td><b>&gt; 2 dB</b></td><td>4</td><td>Marginal</td></tr>
+    <tr><td><b>&le; 2 dB</b></td><td>&infin; (unusable)</td><td>Link not established</td></tr>
+</table>
+
+<div class="formula">Link Margin = RSSI - Receiver Sensitivity</div>
+
+<h3>DV Update Rules</h3>
+<p>When a router receives a route advertisement from a neighbor:</p>
+
+<div class="box info">
+    <div class="box-title">Same Next Hop &rarr; Always Update</div>
+    <p>If the advertised route uses the <b>same next hop</b> already in the table, <b>always update the cost</b> (even if worse). Rationale: the current path's cost may have changed, and since you're already using that next hop, you must reflect reality.</p>
+</div>
+
+<div class="box warn">
+    <div class="box-title">Different Next Hop &rarr; Only If Better</div>
+    <p>If the advertised route uses a <b>different next hop</b>, update <b>only if the new cost is strictly lower</b>. No reason to switch to a worse path.</p>
+</div>
+
+<div class="formula">new_cost = cost_to_neighbor + neighbor_cost_to_dest</div>
+
+<!-- ===== RPL ===== -->
+<h2>6. RPL (IPv6 Routing Protocol for LLNs)</h2>
+
+<p><b>RPL</b> (Routing Protocol for Low-Power and Lossy Networks) is an IETF standard (RFC 6550) for constrained networks. While Thread uses its own DV routing, RPL is important in the broader 6LoWPAN/IoT context.</p>
+
+<h3>DODAG</h3>
+<p>RPL builds a <b>DODAG</b> (Destination-Oriented Directed Acyclic Graph) &mdash; a tree-like topology rooted at a border router (the "root"):</p>
+<ul>
+    <li>Each node has a <b>rank</b> that increases with distance from the root</li>
+    <li>Traffic flows <b>upward</b> (toward root) by default</li>
+    <li>Downward routes require additional state (storing mode vs non-storing mode)</li>
+</ul>
+
+<h3>RPL Control Messages</h3>
+<table>
+    <tr><th>Message</th><th>Direction</th><th>Purpose</th></tr>
+    <tr><td><b>DIO</b> (DODAG Information Object)</td><td>Downward (multicast)</td><td>Root advertises the DODAG: instance ID, rank, DODAG ID, objective function. Nodes use DIO to select parents and compute their rank.</td></tr>
+    <tr><td><b>DAO</b> (Destination Advertisement Object)</td><td>Upward (unicast)</td><td>Nodes inform parent/root about their reachable destinations. Builds downward routes.</td></tr>
+    <tr><td><b>DIS</b> (DODAG Information Solicitation)</td><td>Any</td><td>A node requests DIO messages from neighbors (used to speed up joining).</td></tr>
+</table>
+
+<h3>ETX in RPL</h3>
+<p>RPL often uses <b>ETX</b> (Expected Transmission Count) as its routing metric in the objective function:</p>
+
+<div class="formula">ETX = 1 / (D_f &times; D_r)</div>
+
+<p>Where <b>D_f</b> = forward delivery ratio and <b>D_r</b> = reverse delivery ratio (ACK success). A perfect link has ETX = 1. Higher ETX = worse link. The path ETX is the sum of per-link ETX values.</p>
+
+<div class="box info">
+    <div class="box-title">ETX Example</div>
+    <p>If a link delivers 80% of packets forward and 90% of ACKs return: ETX = 1 / (0.8 &times; 0.9) = 1 / 0.72 &asymp; <b>1.39</b>. On average, you need 1.39 transmissions to successfully deliver one packet.</p>
+</div>
+
+<!-- ===== SUMMARY ===== -->
+<h2>7. Thread Key Features Summary</h2>
+
+<ul>
+    <li><b>No single point of failure</b> &mdash; if the Leader fails, a new one is elected</li>
+    <li><b>Self-healing mesh</b> &mdash; DV routing adapts to topology changes</li>
+    <li><b>Native IPv6</b> &mdash; every device gets an IP address, no gateway translation needed</li>
+    <li><b>Security built-in</b> &mdash; DTLS, network-wide key, commissioner-based joining</li>
+    <li><b>Low power</b> &mdash; SED/SSED support for battery-operated devices</li>
+    <li><b>Scalable</b> &mdash; up to 32 routers, hundreds of end devices per network</li>
+    <li><b>Interoperable</b> &mdash; Matter application layer runs on Thread</li>
+</ul>
+
+</div>
+</body>
+</html>

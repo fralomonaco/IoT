@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guida LoRa / LoRaWAN</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--card:#1c2128;--card2:#21262d;--ink:#e6edf3;--soft:#8b949e;--line:#30363d;--accent:#58a6ff;--ok:#3fb950;--warn:#e3b341;--no:#ff7b72}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Spline Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:clamp(16px,4vw,48px)}
+.wrap{max-width:800px;margin:0 auto}
+h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(28px,6vw,42px);margin-bottom:8px}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:36px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;font-weight:700;margin:24px 0 10px}
+p{margin-bottom:14px;font-size:15px;color:var(--soft)}
+p b,li b{color:var(--ink)}
+a{color:var(--accent)}
+.back{display:inline-block;margin-bottom:20px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 13px;border-radius:10px}
+.back:hover{border-color:var(--accent);color:var(--accent)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.box.warn{border-left:3px solid var(--warn)}
+.box.info{border-left:3px solid var(--accent)}
+.box.danger{border-left:3px solid var(--no)}
+.box-title{font-weight:700;font-size:14px;margin-bottom:8px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{padding:10px 12px;border:1px solid var(--line);text-align:left}
+th{background:var(--card2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td{color:var(--soft)}
+td b{color:var(--ink)}
+code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--card2);padding:2px 6px;border-radius:4px;color:var(--accent)}
+ul,ol{margin:10px 0 14px 20px;font-size:15px;color:var(--soft)}
+li{margin-bottom:6px}
+.formula{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a href="index.html" class="back">&larr; Torna alla home</a>
+
+<h1>LoRa / LoRaWAN</h1>
+<p>Tecnologia <b>LPWAN</b> (Low Power Wide Area Network) per comunicazioni IoT a lungo raggio, basso consumo e basso data rate. LoRa e il layer fisico (proprietario SemTech), LoRaWAN e il protocollo di rete.</p>
+
+<!-- ───────── LPWAN OVERVIEW ───────── -->
+<h2>1. LPWAN Overview</h2>
+
+<p>Le reti LPWAN si posizionano tra le WPAN (come ZigBee/BLE, corto raggio) e le reti cellulari (alto consumo, alto data rate). Caratteristiche principali:</p>
+
+<ul>
+<li><b>Basso bitrate</b>: da poche centinaia di bps a qualche kbps</li>
+<li><b>Deep coverage</b>: penetrazione indoor, raggio fino a 10-15 km (rurale)</li>
+<li><b>Basso consumo</b>: batteria che dura anni</li>
+<li><b>Spettro non licenziato</b> (LoRa) o licenziato (NB-IoT)</li>
+<li><b>Costo basso</b> per device e infrastruttura</li>
+</ul>
+
+<div class="box info">
+<div class="box-title">Casi d'uso tipici LPWAN</div>
+<p>Smart metering, agriculture monitoring, asset tracking, smart parking, environmental sensing. Tutti scenari con <b>pochi dati, infrequenti, su lunghe distanze</b>.</p>
+</div>
+
+<!-- ───────── LORA PHY ───────── -->
+<h2>2. LoRa &mdash; Modulazione Fisica</h2>
+
+<p>LoRa usa la modulazione <b>CSS</b> (Chirp Spread Spectrum), una tecnica proprietaria di <b>SemTech</b>. Un chirp e un segnale la cui frequenza varia linearmente nel tempo (da bassa ad alta = up-chirp, viceversa = down-chirp).</p>
+
+<h3>Spreading Factor (SF)</h3>
+<p>Il parametro chiave di LoRa. Valori da <b>SF7</b> a <b>SF12</b>:</p>
+
+<table>
+<tr><th>SF alto (es. SF12)</th><th>SF basso (es. SF7)</th></tr>
+<tr><td>Data rate <b>basso</b></td><td>Data rate <b>alto</b></td></tr>
+<tr><td>Range <b>lungo</b></td><td>Range <b>corto</b></td></tr>
+<tr><td>Sensitivity <b>alta</b> (riceve segnali piu deboli)</td><td>Sensitivity <b>bassa</b></td></tr>
+<tr><td>Time on Air <b>lungo</b></td><td>Time on Air <b>corto</b></td></tr>
+<tr><td>Consumo <b>maggiore</b> (TX piu lunga)</td><td>Consumo <b>minore</b></td></tr>
+</table>
+
+<div class="box warn">
+<div class="box-title">Trade-off fondamentale</div>
+<p>Aumentare SF migliora il range e la robustezza ma <b>dimezza circa il data rate</b> ad ogni step e raddoppia il time on air. La scelta del SF e un compromesso tra copertura ed efficienza.</p>
+</div>
+
+<h3>Ortogonalita degli SF</h3>
+<p>Trasmissioni con <b>SF diversi sono ortogonali</b>: possono coesistere sullo stesso canale senza interferirsi. Questo permette a LoRaWAN di servire piu device contemporaneamente usando SF diversi.</p>
+
+<!-- ───────── FORMULE ───────── -->
+<h2>3. Formule Chiave</h2>
+
+<h3>Data Rate (Bit Rate)</h3>
+<div class="formula">Rb = SF x (4 / (4 + CR)) / (2^SF / BW)</div>
+<p>dove:</p>
+<ul>
+<li><b>SF</b> = Spreading Factor (7-12)</li>
+<li><b>CR</b> = Coding Rate (1, 2, 3 o 4 &rarr; rate 4/5, 4/6, 4/7, 4/8)</li>
+<li><b>BW</b> = Bandwidth (tipicamente 125 kHz in EU)</li>
+</ul>
+
+<p>Semplificando con CR = 1 (code rate 4/5) e BW = 125 kHz:</p>
+<div class="formula">Rb = SF x (4/5) x BW / 2^SF</div>
+
+<h3>Receiver Sensitivity (Pmin)</h3>
+<div class="formula">Pmin = -174 + 10 x log10(BW) + NF + SNR_required</div>
+<p>dove:</p>
+<ul>
+<li><b>-174 dBm/Hz</b> = rumore termico a temperatura ambiente</li>
+<li><b>BW</b> = bandwidth in Hz</li>
+<li><b>NF</b> = Noise Figure del ricevitore (tipicamente 6 dB)</li>
+<li><b>SNR_required</b> = SNR minimo per demodulare (dipende dal SF, puo essere negativo!)</li>
+</ul>
+
+<div class="box info">
+<div class="box-title">SNR negativo</div>
+<p>Una delle forze di LoRa: con SF alti, il segnale puo essere demodulato anche con <b>SNR negativi</b> (segnale sotto il livello di rumore). Ad esempio, SF12 richiede circa SNR = -20 dB. Questo e possibile grazie al processing gain della modulazione CSS.</p>
+</div>
+
+<!-- ───────── DATA RATE TABLE ───────── -->
+<h2>4. Tabella Data Rate EU 868 MHz</h2>
+
+<p>Valori tipici con <b>BW = 125 kHz</b> e <b>CR = 4/5</b>:</p>
+
+<table>
+<tr><th>Spreading Factor</th><th>Bit Rate</th><th>Sensitivity (circa)</th><th>Max Range (circa)</th></tr>
+<tr><td><b>SF12</b></td><td>250 bps</td><td>-137 dBm</td><td>15 km</td></tr>
+<tr><td><b>SF11</b></td><td>440 bps</td><td>-134.5 dBm</td><td>13 km</td></tr>
+<tr><td><b>SF10</b></td><td>980 bps</td><td>-132 dBm</td><td>11 km</td></tr>
+<tr><td><b>SF9</b></td><td>1,760 bps</td><td>-129 dBm</td><td>9 km</td></tr>
+<tr><td><b>SF8</b></td><td>3,125 bps</td><td>-126 dBm</td><td>7 km</td></tr>
+<tr><td><b>SF7</b></td><td>5,470 bps</td><td>-123 dBm</td><td>5 km</td></tr>
+</table>
+
+<div class="box warn">
+<div class="box-title">Nota sul duty cycle regolamentare</div>
+<p>In Europa (868 MHz), le regolamentazioni ETSI impongono un <b>duty cycle massimo dell'1%</b> sulla maggior parte dei canali. Questo limita il numero di pacchetti trasmissibili per ora e va considerato nel dimensionamento della rete.</p>
+</div>
+
+<!-- ───────── ARCHITETTURA ───────── -->
+<h2>5. Architettura LoRaWAN</h2>
+
+<p>L'architettura LoRaWAN e a <b>stella di stelle</b> (star-of-stars):</p>
+
+<table>
+<tr><th>Componente</th><th>Ruolo</th></tr>
+<tr><td><b>End Nodes</b></td><td>Sensori/attuatori con radio LoRa. Trasmettono in uplink al gateway.</td></tr>
+<tr><td><b>Gateways</b></td><td>Relay trasparenti: ricevono pacchetti LoRa e li inoltrano al Network Server via IP (Ethernet, 4G, Wi-Fi). Non fanno filtraggio o processing.</td></tr>
+<tr><td><b>Network Server</b></td><td>Cuore della rete: deduplicazione, MAC commands, ADR (Adaptive Data Rate), routing verso l'app server.</td></tr>
+<tr><td><b>Application Server</b></td><td>Riceve i dati applicativi, li processa, li presenta all'utente.</td></tr>
+</table>
+
+<div class="box info">
+<div class="box-title">Association-less</div>
+<p>Un end node <b>non e associato a un gateway specifico</b>. Il pacchetto viene ricevuto da tutti i gateway nel raggio e inoltrato al network server, che gestisce la deduplicazione. Questo rende il sistema resiliente: se un gateway va giu, un altro puo ricevere i dati.</p>
+</div>
+
+<!-- ───────── CLASSI ───────── -->
+<h2>6. Classi di Dispositivi</h2>
+
+<h3>Classe A (All devices)</h3>
+<p>Modalita <b>base</b>, obbligatoria per tutti i device. Protocollo di accesso: <b>pure ALOHA</b>.</p>
+<ul>
+<li>Il device trasmette quando vuole (uplink)</li>
+<li>Dopo ogni uplink, apre <b>2 finestre di ricezione</b> (RX1 e RX2) per eventuali downlink dal server</li>
+<li>Fuori da queste finestre, il device <b>dorme</b></li>
+<li><b>Consumo minimo</b>: il device e in sleep la maggior parte del tempo</li>
+<li>Downlink possibile <b>solo</b> dopo un uplink (alta latenza downlink)</li>
+</ul>
+
+<div class="box">
+<div class="box-title">RX Windows &mdash; Classe A</div>
+<p><b>RX1</b>: si apre dopo un delay configurabile (tipicamente 1 s) dall'uplink. Usa la stessa frequenza e data rate dell'uplink (o configurata dal server).</p>
+<p><b>RX2</b>: si apre dopo un secondo delay (tipicamente 2 s). Usa una frequenza e data rate fissi e predefiniti (SF12 in EU, massima copertura).</p>
+<p>Se il server risponde in RX1, RX2 non viene aperta.</p>
+</div>
+
+<h3>Classe B (Beacon)</h3>
+<ul>
+<li>Aggiunge <b>slot di ricezione schedulati</b> tramite beacon periodici dal gateway</li>
+<li>Il device si sincronizza col beacon e apre finestre RX a intervalli regolari</li>
+<li>Permette downlink con <b>latenza prevedibile</b> (non serve aspettare un uplink)</li>
+<li>Consumo <b>intermedio</b>: piu di A, meno di C</li>
+</ul>
+
+<h3>Classe C (Continuous)</h3>
+<ul>
+<li>Il device tiene la radio in ricezione <b>continuamente</b>, tranne quando trasmette</li>
+<li><b>Latenza downlink minima</b>: il server puo inviare dati in qualsiasi momento</li>
+<li><b>Consumo massimo</b>: adatto solo a device alimentati a rete elettrica</li>
+</ul>
+
+<table>
+<tr><th>Classe</th><th>Accesso DL</th><th>Latenza DL</th><th>Consumo</th><th>Caso d'uso</th></tr>
+<tr><td><b>A</b></td><td>Solo dopo UL</td><td>Alta</td><td><b>Minimo</b></td><td>Sensori a batteria</td></tr>
+<tr><td><b>B</b></td><td>Slot schedulati</td><td>Media</td><td>Medio</td><td>Attuatori con latenza prevedibile</td></tr>
+<tr><td><b>C</b></td><td>Sempre</td><td><b>Minima</b></td><td>Massimo</td><td>Device alimentati a rete</td></tr>
+</table>
+
+<!-- ───────── ALOHA ───────── -->
+<h2>7. Performance ALOHA</h2>
+
+<p>La Classe A di LoRaWAN usa <b>pure ALOHA</b> (unslotted). L'analisi delle performance e fondamentale per dimensionare la rete.</p>
+
+<h3>Unslotted ALOHA (Pure ALOHA)</h3>
+<p>Un device trasmette appena ha dati. Collisione se un altro device trasmette nell'intervallo [t - T, t + T] dove T e la durata del pacchetto. Periodo vulnerabile = <b>2T</b>.</p>
+<div class="formula">S = G x e^(-2G)</div>
+<p>dove <b>G</b> = traffico offerto (pacchetti/slot), <b>S</b> = throughput (pacchetti/slot riusciti).</p>
+
+<div class="box">
+<div class="box-title">Massimo throughput &mdash; Unslotted ALOHA</div>
+<p>Il massimo si ottiene per G = 0.5:</p>
+<div class="formula">S_max = 1 / (2e) = 0.184 = <b>18.4%</b></div>
+</div>
+
+<h3>Slotted ALOHA</h3>
+<p>I device possono trasmettere <b>solo all'inizio di uno slot</b> temporale. Periodo vulnerabile = <b>T</b> (dimezzato).</p>
+<div class="formula">S = G x e^(-G)</div>
+
+<div class="box">
+<div class="box-title">Massimo throughput &mdash; Slotted ALOHA</div>
+<p>Il massimo si ottiene per G = 1:</p>
+<div class="formula">S_max = 1 / e = 0.368 = <b>36.8%</b></div>
+</div>
+
+<div class="box info">
+<div class="box-title">Perche ALOHA per LoRaWAN?</div>
+<p>Nonostante l'efficienza bassa, ALOHA e ideale per LoRaWAN perche: (1) il traffico e molto <b>infrequente e sporadico</b>, quindi G e basso; (2) non richiede <b>sincronizzazione</b> tra i device, minimizzando la complessita e il consumo; (3) la <b>ortogonalita degli SF</b> riduce le collisioni reali.</p>
+</div>
+
+<!-- ───────── CONFRONTO LPWAN ───────── -->
+<h2>8. Confronto tecnologie LPWAN</h2>
+
+<table>
+<tr><th>Caratteristica</th><th>LoRaWAN</th><th>SigFox</th><th>NB-IoT</th></tr>
+<tr><td><b>Spettro</b></td><td>Non licenziato (ISM)</td><td>Non licenziato (ISM)</td><td><b>Licenziato</b> (3GPP)</td></tr>
+<tr><td><b>Bandwidth</b></td><td>125/250/500 kHz</td><td>100 Hz (UL)</td><td><b>180 kHz</b></td></tr>
+<tr><td><b>Data Rate (UL)</b></td><td>250 bps - 50 kbps</td><td>100 bps</td><td>fino a 250 kbps</td></tr>
+<tr><td><b>Range</b></td><td>5-15 km</td><td>10-40 km</td><td>1-10 km</td></tr>
+<tr><td><b>Payload max</b></td><td>243 bytes</td><td>12 bytes</td><td>1600 bytes</td></tr>
+<tr><td><b>DL support</b></td><td>Si (limitato classe A)</td><td>Molto limitato</td><td><b>Full duplex</b></td></tr>
+<tr><td><b>Messaggi/giorno</b></td><td>Illimitati (duty cycle)</td><td>140 UL, 4 DL</td><td>Illimitati</td></tr>
+<tr><td><b>QoS</b></td><td>Best effort</td><td>Best effort</td><td><b>Garantita</b></td></tr>
+<tr><td><b>Costo device</b></td><td>Basso (&lt;5$)</td><td>Molto basso</td><td>Medio (modem 3GPP)</td></tr>
+<tr><td><b>Costo rete</b></td><td>Basso (privata)</td><td>Operatore SigFox</td><td>Operatore telecom</td></tr>
+<tr><td><b>Standardizzazione</b></td><td>LoRa Alliance</td><td>Proprietaria</td><td><b>3GPP</b></td></tr>
+</table>
+
+<div class="box info">
+<div class="box-title">NB-IoT &mdash; Narrowband IoT</div>
+<p>Tecnologia LPWAN basata su <b>spettro licenziato 3GPP</b>. Usa una banda di <b>180 kHz</b> (un resource block LTE). Vantaggi chiave: <b>QoS garantita</b> (grazie allo spettro licenziato), supporto full duplex, deployment su infrastruttura cellulare esistente. Svantaggi: costo piu elevato dei moduli e necessita di abbonamento operatore.</p>
+</div>
+
+<div class="box warn">
+<div class="box-title">Quando scegliere cosa?</div>
+<ul>
+<li><b>LoRaWAN</b>: rete privata, deployment rapido, costi bassi, no QoS critica</li>
+<li><b>SigFox</b>: uplink-only con messaggi molto piccoli e rari, copertura massima</li>
+<li><b>NB-IoT</b>: serve QoS, downlink frequente, payload grandi, infrastruttura operatore disponibile</li>
+</ul>
+</div>
+
+<!-- ───────── FRAME STRUCTURE ───────── -->
+<h2>9. Struttura dei Frame</h2>
+
+<h3>LoRa PHY Frame</h3>
+<table>
+<tr><th>Campo</th><th>Descrizione</th></tr>
+<tr><td><b>Preamble</b></td><td>Sequenza di up-chirps per sincronizzazione (default 8 simboli)</td></tr>
+<tr><td><b>Sync Word</b></td><td>Identifica il tipo di rete (public: 0x34, private: 0x12)</td></tr>
+<tr><td><b>SFD</b></td><td>Start Frame Delimiter (2 down-chirps)</td></tr>
+<tr><td><b>PHY Header</b></td><td>Lunghezza payload, coding rate, CRC presence</td></tr>
+<tr><td><b>PHY Payload</b></td><td>Dati MAC (max 255 bytes)</td></tr>
+<tr><td><b>CRC</b></td><td>Controllo di integrita (opzionale)</td></tr>
+</table>
+
+<h3>LoRaWAN MAC Frame</h3>
+<table>
+<tr><th>Campo</th><th>Dimensione</th><th>Descrizione</th></tr>
+<tr><td><b>MHDR</b></td><td>1 byte</td><td>MAC Header: tipo di messaggio (Join Request, Data Up/Down, ecc.)</td></tr>
+<tr><td><b>DevAddr</b></td><td>4 bytes</td><td>Indirizzo del device nella rete</td></tr>
+<tr><td><b>FCtrl</b></td><td>1 byte</td><td>Frame Control: ADR, ACK, FPending, FOptsLen</td></tr>
+<tr><td><b>FCnt</b></td><td>2 bytes</td><td>Frame Counter (anti-replay)</td></tr>
+<tr><td><b>FOpts</b></td><td>0-15 bytes</td><td>Frame Options (MAC commands piggybacked)</td></tr>
+<tr><td><b>FPort</b></td><td>1 byte</td><td>Application port</td></tr>
+<tr><td><b>FRMPayload</b></td><td>variabile</td><td>Payload applicativo (criptato)</td></tr>
+<tr><td><b>MIC</b></td><td>4 bytes</td><td>Message Integrity Code (autenticazione)</td></tr>
+</table>
+
+<!-- ───────── RIEPILOGO ───────── -->
+<h2>10. Riepilogo e Punti Chiave</h2>
+
+<div class="box danger">
+<div class="box-title">Errori comuni d'esame</div>
+<ul>
+<li>Confondere <b>LoRa</b> (modulazione PHY, proprietaria SemTech) con <b>LoRaWAN</b> (protocollo di rete, LoRa Alliance)</li>
+<li>Dimenticare che SF diversi sono <b>ortogonali</b>: non collidono tra loro</li>
+<li>Confondere pure ALOHA (max 18.4%) con slotted ALOHA (max 36.8%)</li>
+<li>Classe A: il downlink e possibile <b>solo dopo un uplink</b>, non in qualsiasi momento</li>
+<li>NB-IoT usa spettro <b>licenziato</b>, non ISM come LoRa e SigFox</li>
+<li>Nella formula Pmin, il BW va in <b>Hz</b> (non kHz) dentro il logaritmo</li>
+</ul>
+</div>
+
+<div class="box info">
+<div class="box-title">Formule da ricordare</div>
+<div class="formula">Rb = SF x (4/(4+CR)) x BW / 2^SF</div>
+<div class="formula">Pmin = -174 + 10 log10(BW) + NF + SNR</div>
+<div class="formula">Unslotted ALOHA: S = G x e^(-2G), max 18.4% @ G=0.5</div>
+<div class="formula">Slotted ALOHA: S = G x e^(-G), max 36.8% @ G=1</div>
+</div>
+
+</div>
+</body>
+</html>

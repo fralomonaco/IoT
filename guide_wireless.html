@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Wireless Propagation — IoT</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--card:#1c2128;--card2:#21262d;--ink:#e6edf3;--soft:#8b949e;--line:#30363d;--accent:#58a6ff;--ok:#3fb950;--warn:#e3b341;--no:#ff7b72}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Spline Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:clamp(16px,4vw,48px)}
+.wrap{max-width:800px;margin:0 auto}
+h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(28px,6vw,42px);margin-bottom:8px}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:36px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;font-weight:700;margin:24px 0 10px}
+p{margin-bottom:14px;font-size:15px;color:var(--soft)}
+p b,li b{color:var(--ink)}
+a{color:var(--accent)}
+.back{display:inline-block;margin-bottom:20px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 13px;border-radius:10px}
+.back:hover{border-color:var(--accent);color:var(--accent)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.box.warn{border-left:3px solid var(--warn)}
+.box.info{border-left:3px solid var(--accent)}
+.box.danger{border-left:3px solid var(--no)}
+.box-title{font-weight:700;font-size:14px;margin-bottom:8px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{padding:10px 12px;border:1px solid var(--line);text-align:left}
+th{background:var(--card2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td{color:var(--soft)}
+td b{color:var(--ink)}
+code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--card2);padding:2px 6px;border-radius:4px;color:var(--accent)}
+ul,ol{margin:10px 0 14px 20px;font-size:15px;color:var(--soft)}
+li{margin-bottom:6px}
+.formula{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a href="index.html" class="back">&larr; Home</a>
+<h1>Wireless Propagation</h1>
+<p>Spettro elettromagnetico, antenne, formula di Friis e bande ISM per l'IoT.</p>
+
+<!-- ───────── SPETTRO EM ───────── -->
+<h2>1. Spettro Elettromagnetico</h2>
+<p>Le comunicazioni wireless usano onde EM a diverse frequenze. Il trade-off fondamentale:</p>
+
+<div class="box info">
+<div class="box-title">Regola d'oro</div>
+<p><b>Frequenze basse:</b> maggiore penetrazione negli ostacoli, maggiore range, ma minore bandwidth disponibile.</p>
+<p><b>Frequenze alte:</b> maggiore bandwidth, ma minore penetrazione e range piu' corto.</p>
+</div>
+
+<h3>Bande rilevanti per IoT</h3>
+<table>
+<tr><th>Banda</th><th>Range frequenze</th><th>Caratteristiche</th></tr>
+<tr><td><b>VHF</b></td><td>30 - 300 MHz</td><td>Buona penetrazione, TV, radio FM</td></tr>
+<tr><td><b>UHF</b></td><td>300 MHz - 3 GHz</td><td>WiFi, BT, ZigBee, cellulare</td></tr>
+<tr><td><b>SHF</b></td><td>3 - 30 GHz</td><td>Radar, satellite, WiFi 5 GHz</td></tr>
+</table>
+
+<h3>Bande ISM (Industrial, Scientific, Medical)</h3>
+<p>Bande <b>non licenziate</b>, utilizzabili senza autorizzazione (ma con limiti di potenza):</p>
+<table>
+<tr><th>Frequenza</th><th>Regione</th><th>Tecnologie</th></tr>
+<tr><td><b>868 MHz</b></td><td>Europa</td><td>LoRa, SigFox, Z-Wave</td></tr>
+<tr><td><b>915 MHz</b></td><td>USA</td><td>LoRa, SigFox</td></tr>
+<tr><td><b>2.4 GHz</b></td><td>Globale</td><td>WiFi, Bluetooth, ZigBee, Thread</td></tr>
+<tr><td><b>5 GHz</b></td><td>Globale</td><td>WiFi 5/6</td></tr>
+</table>
+
+<div class="box danger">
+<div class="box-title">Interferenze nella banda 2.4 GHz</div>
+<p>La banda 2.4 GHz e' la piu' affollata: WiFi, Bluetooth, ZigBee e persino i <b>forni a microonde</b> operano in questa banda. L'interferenza reciproca e' un problema reale negli ambienti densi.</p>
+</div>
+
+<!-- ───────── ANTENNE ───────── -->
+<h2>2. Antenne</h2>
+<p>L'antenna converte segnali elettrici in onde EM (trasmissione) e viceversa (ricezione).</p>
+
+<h3>Parametri chiave</h3>
+<ul>
+<li><b>Guadagno (G):</b> misura la capacita' dell'antenna di concentrare l'energia in una direzione, espresso in <b>dBi</b> (rispetto a un'antenna isotropica ideale)</li>
+<li><b>Direttivita':</b> quanto l'antenna focalizza l'energia. Un'antenna omnidirezionale irradia uniformemente; una direttiva concentra in un fascio stretto</li>
+<li><b>Antenna isotropica:</b> antenna teorica che irradia uniformemente in tutte le direzioni (guadagno = 0 dBi)</li>
+</ul>
+
+<table>
+<tr><th>Tipo</th><th>Direttivita'</th><th>Uso tipico</th></tr>
+<tr><td><b>Isotropica</b></td><td>Omnidirezionale (teorica)</td><td>Riferimento</td></tr>
+<tr><td><b>Dipolo</b></td><td>Omnidirezionale sul piano</td><td>Nodi sensore, access point</td></tr>
+<tr><td><b>Direttiva (Yagi, parabola)</b></td><td>Fascio stretto, alto guadagno</td><td>Link punto-punto, backhaul</td></tr>
+</table>
+
+<!-- ───────── EIRP ───────── -->
+<h2>3. EIRP</h2>
+<p>L'<b>Effective Isotropic Radiated Power</b> e' la potenza che un'antenna isotropica dovrebbe irradiare per produrre la stessa intensita' nella direzione di massimo guadagno dell'antenna reale:</p>
+
+<div class="formula">EIRP = P<sub>T</sub> &times; g<sub>T</sub></div>
+
+<p>Dove <b>P<sub>T</sub></b> e' la potenza del trasmettitore e <b>g<sub>T</sub></b> e' il guadagno dell'antenna trasmittente (in scala lineare). In dB:</p>
+
+<div class="formula">EIRP [dBm] = P<sub>T</sub> [dBm] + G<sub>T</sub> [dBi]</div>
+
+<div class="box warn">
+<div class="box-title">Limiti regolamentari</div>
+<p>Le normative limitano l'EIRP nelle bande ISM. In Europa (banda 868 MHz): max <b>25 mW</b> (14 dBm). Nella 2.4 GHz: max <b>100 mW</b> (20 dBm) EIRP.</p>
+</div>
+
+<!-- ───────── FRIIS ───────── -->
+<h2>4. Formula di Friis</h2>
+<p>Descrive la potenza ricevuta in condizioni di <b>free-space</b> (line-of-sight, nessun ostacolo):</p>
+
+<div class="formula">P<sub>R</sub> = P<sub>T</sub> &times; g<sub>T</sub> &times; g<sub>R</sub> &times; (&lambda; / 4&pi;d)&sup2;</div>
+
+<p>Dove:</p>
+<ul>
+<li><b>P<sub>T</sub></b> = potenza trasmessa</li>
+<li><b>g<sub>T</sub></b>, <b>g<sub>R</sub></b> = guadagno antenna TX e RX</li>
+<li><b>&lambda;</b> = lunghezza d'onda = c / f</li>
+<li><b>d</b> = distanza tra TX e RX</li>
+</ul>
+
+<p>Il termine <code>(&lambda;/4&pi;d)&sup2;</code> e' il <b>free-space path loss</b> (FSPL).</p>
+
+<h3>Effetto della distanza</h3>
+<div class="box info">
+<div class="box-title">Raddoppio della distanza</div>
+<p>Se la distanza <b>raddoppia</b> (d &rarr; 2d), la potenza ricevuta si riduce di un fattore <b>4</b> (perche' d e' al quadrato). In scala logaritmica questo corrisponde a <b>-6 dB</b>.</p>
+</div>
+
+<div class="formula">d &rarr; 2d &rArr; P<sub>R</sub> &rarr; P<sub>R</sub> / 4 &rArr; &Delta; = -6 dB</div>
+
+<h3>Effetto della frequenza</h3>
+<p>A parita' di distanza, frequenze piu' alte (&lambda; piu' corta) subiscono un path loss maggiore. Questo spiega perche' i sistemi LPWAN (LoRa a 868 MHz) raggiungono distanze maggiori rispetto a WiFi (2.4 GHz).</p>
+
+<h3>Esempio numerico</h3>
+<div class="box">
+<div class="box-title">WiFi a 2.4 GHz, d = 100 m</div>
+<p>&lambda; = 3&times;10<sup>8</sup> / 2.4&times;10<sup>9</sup> = <b>0.125 m</b></p>
+<p>FSPL = (4&pi; &times; 100 / 0.125)&sup2; = (10053)&sup2; &approx; 10<sup>8</sup> &rarr; <b>80 dB</b> di attenuazione</p>
+<p>Con P<sub>T</sub> = 20 dBm, G<sub>T</sub> = G<sub>R</sub> = 2 dBi: P<sub>R</sub> = 20 + 2 + 2 - 80 = <b>-56 dBm</b></p>
+</div>
+
+</div>
+</body>
+</html>

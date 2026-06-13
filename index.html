@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internet of Things — Study Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;--bg2:#161b22;--card:#1c2128;--card2:#21262d;--ink:#e6edf3;--soft:#8b949e;--line:#30363d;
+    --coap:#58a6ff;--mqtt:#a371f7;--zigbee:#3fb950;--lora:#f0883e;--rfid:#ff7b72;
+    --ble:#79c0ff;--thread:#d2a8ff;--wired:#ffa657;--hw:#56d364;--wireless:#f778ba;
+    --intro:#8b949e;--energy:#e3b341;
+    --shadow:0 1px 2px rgba(0,0,0,.2),0 12px 28px -14px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Spline Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;
+    padding:clamp(16px,4vw,48px);min-height:100vh;
+    background-image:radial-gradient(circle at 12% 18%,rgba(88,166,255,.06),transparent 38%),radial-gradient(circle at 88% 8%,rgba(163,113,247,.06),transparent 42%);}
+  .wrap{max-width:860px;margin:0 auto}
+  header{margin-bottom:clamp(28px,5vw,48px)}
+  .kicker{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--soft);margin-bottom:10px}
+  h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(36px,9vw,64px);line-height:.94;letter-spacing:-.02em}
+  h1 em{font-style:italic;font-weight:400;background:linear-gradient(90deg,var(--coap),var(--mqtt));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--soft);margin-top:14px;max-width:52ch;font-size:15.5px}
+  .hbtns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .hbtn{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+    color:var(--soft);text-decoration:none;transition:all .15s;font-weight:600}
+  .hbtn:hover{border-color:var(--coap);color:var(--coap)}
+  .hbtn.primary{background:linear-gradient(135deg,var(--coap),#1f6feb);border-color:transparent;color:#fff}
+  .hbtn.primary:hover{opacity:.88;color:#fff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  .section-h{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:40px 0 18px;display:flex;align-items:baseline;gap:12px}
+  .section-h .n{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--soft);letter-spacing:.1em}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:420px){.grid{grid-template-columns:1fr}}
+  .topic{padding:20px 18px;cursor:pointer;position:relative;overflow:hidden;transition:transform .12s,border-color .15s}
+  .topic:hover{transform:translateY(-2px)}
+  .topic .dot{width:12px;height:12px;border-radius:5px;flex:none}
+  .topic .name{font-weight:700;font-size:15px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .topic .desc{font-size:13px;color:var(--soft);line-height:1.5}
+  .topic .count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--soft);margin-top:10px;letter-spacing:.08em;text-transform:uppercase}
+  .formula-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}
+  @media(max-width:560px){.formula-grid{grid-template-columns:1fr}}
+  .fcard{padding:18px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+  .fcard .ftitle{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin-bottom:8px}
+  .fcard .formula{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--coap);line-height:1.7}
+  footer{margin-top:48px;text-align:center;color:var(--soft);font-size:12px;font-family:'IBM Plex Mono',monospace;padding:20px 0}
+  a{color:var(--coap);text-decoration:none}a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Politecnico di Milano &middot; Prof. Cesana</div>
+    <h1>Internet of<br><em>Things</em></h1>
+    <p class="sub">Quiz interattivi, formule e riassunti per prepararti all'esame di Internet of Things. 11 argomenti, domande da TDE con spiegazioni dettagliate.</p>
+    <div class="hbtns">
+      <a href="quiz.html" class="hbtn primary">&#9889; Inizia il Quiz</a>
+    </div>
+  </header>
+
+  <div class="section-h">Argomenti <span class="n" id="topicCount"></span></div>
+  <div class="grid" id="topicGrid"></div>
+
+  <div class="section-h">Formule chiave</div>
+  <div class="formula-grid">
+    <div class="fcard">
+      <div class="ftitle">Friis (free space)</div>
+      <div class="formula">P_R = P_T &middot; g_T &middot; g_R &middot; (&lambda;/4&pi;d)&sup2;</div>
+    </div>
+    <div class="fcard">
+      <div class="ftitle">LoRa Bit Rate</div>
+      <div class="formula">R_b = SF &middot; (4/(4+CR)) / (2^SF / BW)</div>
+    </div>
+    <div class="fcard">
+      <div class="ftitle">ETX</div>
+      <div class="formula">ETX = 1 / (1-PER)<br>PER = 1 - (1-BER)^L</div>
+    </div>
+    <div class="fcard">
+      <div class="ftitle">Frame ALOHA throughput</div>
+      <div class="formula">E[S] = N &middot; (1 - 1/r)^(N-1)<br>Eff_max &asymp; 1/e &asymp; 36.8%</div>
+    </div>
+    <div class="fcard">
+      <div class="ftitle">Duty Cycle Energy</div>
+      <div class="formula">E_avg = E_active&middot;DC + E_sleep&middot;(1-DC)</div>
+    </div>
+    <div class="fcard">
+      <div class="ftitle">802.15.4 Backoff</div>
+      <div class="formula">Avg delay = (2^BE - 1) / 2 slots</div>
+    </div>
+    <div class="fcard">
+      <div class="ftitle">Nyquist Sampling</div>
+      <div class="formula">f_s &ge; 2 &middot; f_max<br>bit rate = f_s &middot; bits/sample</div>
+    </div>
+    <div class="fcard">
+      <div class="ftitle">CAN BUS Vulnerability</div>
+      <div class="formula">VP = 2&tau; = 2d/c</div>
+    </div>
+  </div>
+
+  <footer>IoT Study Hub &middot; Politecnico di Milano</footer>
+</div>
+
+<script>
+const topics=[
+  {id:"coap",name:"CoAP",color:"--coap",desc:"Constrained Application Protocol: REST su UDP, CON/NON, Observe, Block Transfer",guide:"guide_coap.html"},
+  {id:"mqtt",name:"MQTT",color:"--mqtt",desc:"Publish/Subscribe, Broker, QoS levels, CONNECT message, Retain flag",guide:"guide_mqtt.html"},
+  {id:"zigbee",name:"IEEE 802.15.4 / ZigBee",color:"--zigbee",desc:"Beacon-enabled, CFP/CAP, CSMA/CA, PAN, slot assignment, energia",guide:"guide_zigbee.html"},
+  {id:"lora",name:"LoRa / LoRaWAN",color:"--lora",desc:"LPWAN, Spreading Factor, Classi A/B/C, architettura, sensitivity",guide:"guide_lora.html"},
+  {id:"rfid",name:"RFID / Dynamic Frame ALOHA",color:"--rfid",desc:"Tag passivi/attivi, backscattering, DFA, efficienza, Schoute",guide:"guide_rfid.html"},
+  {id:"ble",name:"Bluetooth / BLE",color:"--ble",desc:"Classic vs BLE, frequency hopping, advertisements, classi di potenza",guide:"guide_ble.html"},
+  {id:"thread",name:"Thread / 6LoWPAN",color:"--thread",desc:"IPv6 per IoT, Distance Vector routing, ruoli dispositivi, RPL",guide:"guide_thread.html"},
+  {id:"wired",name:"Wired Connectivity",color:"--wired",desc:"CAN Bus, PROFIBUS, Ethernet, Scheduled vs Random access",guide:"guide_wired.html"},
+  {id:"hw",name:"Hardware & Motes",color:"--hw",desc:"Architettura mote, sensori, ADC, SPI, I2C, energy consumption",guide:"guide_hw.html"},
+  {id:"wireless",name:"Wireless Propagation",color:"--wireless",desc:"Spettro EM, Friis, EIRP, antenne, ISM band, attenuazione",guide:"guide_wireless.html"},
+  {id:"energy",name:"Energy & Networking",color:"--energy",desc:"Duty cycle, lifetime, Nyquist, ETX, delivery time, KPI IoT",guide:"guide_energy.html"}
+];
+const grid=document.getElementById("topicGrid");
+document.getElementById("topicCount").textContent=topics.length+" topics";
+topics.forEach(t=>{
+  const d=document.createElement("a");d.href=t.guide;d.className="card topic";d.style.textDecoration="none";
+  d.innerHTML=`<div class="name"><span class="dot" style="background:var(${t.color})"></span>${t.name}</div><div class="desc">${t.desc}</div>`;
+  grid.appendChild(d);
+});
+</script>
+</body>
+</html>

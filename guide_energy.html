@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<title>Energy &amp; Networking</title>
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--card:#1c2128;--card2:#21262d;--ink:#e6edf3;--soft:#8b949e;--line:#30363d;--accent:#58a6ff;--ok:#3fb950;--warn:#e3b341;--no:#ff7b72}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Spline Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:clamp(16px,4vw,48px)}
+.wrap{max-width:800px;margin:0 auto}
+h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(28px,6vw,42px);margin-bottom:8px}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:36px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;font-weight:700;margin:24px 0 10px}
+p{margin-bottom:14px;font-size:15px;color:var(--soft)}
+p b,li b{color:var(--ink)}
+a{color:var(--accent)}
+.back{display:inline-block;margin-bottom:20px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 13px;border-radius:10px}
+.back:hover{border-color:var(--accent);color:var(--accent)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.box.warn{border-left:3px solid var(--warn)}
+.box.info{border-left:3px solid var(--accent)}
+.box.danger{border-left:3px solid var(--no)}
+.box-title{font-weight:700;font-size:14px;margin-bottom:8px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{padding:10px 12px;border:1px solid var(--line);text-align:left}
+th{background:var(--card2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td{color:var(--soft)}td b{color:var(--ink)}
+code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--card2);padding:2px 6px;border-radius:4px;color:var(--accent)}
+ul,ol{margin:10px 0 14px 20px;font-size:15px;color:var(--soft)}
+li{margin-bottom:6px}
+.formula{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a href="index.html" class="back">&larr; Home</a>
+
+<h1>Energy &amp; Networking</h1>
+<p>Formulas and concepts for energy consumption, link quality metrics, sampling theory, and network topologies in IoT systems.</p>
+
+<!-- ===== DUTY CYCLE ENERGY ===== -->
+<h2>1. Duty Cycle &amp; Energy Consumption</h2>
+
+<p>IoT devices alternate between <b>active</b> (transmitting/receiving/processing) and <b>sleep</b> states. The <b>duty cycle (DC)</b> is the fraction of time spent active:</p>
+
+<div class="formula">DC = T_active / T_total</div>
+
+<p>The average power consumption is:</p>
+
+<div class="formula">P_avg = P_active &times; DC + P_sleep &times; (1 - DC)</div>
+
+<p>And the average energy per cycle:</p>
+
+<div class="formula">E_avg = E_active &times; DC + E_sleep &times; (1 - DC)</div>
+
+<div class="box info">
+    <div class="box-title">Why Duty Cycle Matters</div>
+    <p>A typical sensor node might consume <b>400 mW active</b> but only <b>50 mW sleeping</b>. At 2.5% duty cycle: P_avg = 400 &times; 0.025 + 50 &times; 0.975 = 10 + 48.75 = <b>58.75 mW</b>. That's 85% less than always-on!</p>
+</div>
+
+<!-- ===== LIFETIME ===== -->
+<h2>2. Battery Lifetime Calculation</h2>
+
+<p>Given a battery with energy capacity <b>E_battery</b> (in Joules or Wh) and average power <b>P_avg</b>:</p>
+
+<div class="formula">Lifetime = E_battery / P_avg</div>
+
+<h3>Worked Example</h3>
+
+<div class="box warn">
+    <div class="box-title">Problem</div>
+    <p>A sensor node has: <b>P_active = 400 mW</b>, <b>P_sleep = 50 mW</b>, <b>DC = 2.5%</b>, battery = <b>2 KJ</b> (2000 J). How long does it last?</p>
+</div>
+
+<p><b>Step 1:</b> Average power</p>
+<div class="formula">P_avg = 400 &times; 0.025 + 50 &times; 0.975 = 10 + 48.75 = 58.75 mW</div>
+
+<p><b>Step 2:</b> Lifetime</p>
+<div class="formula">Lifetime = 2000 J / 0.05875 W = 34042.6 s</div>
+
+<p><b>Step 3:</b> Convert to hours</p>
+<div class="formula">34042.6 / 3600 &asymp; 9.45 hours</div>
+
+<div class="box info">
+    <div class="box-title">Units Check</div>
+    <p>Energy in <b>Joules (J)</b>, Power in <b>Watts (W)</b> = J/s. So J / W = seconds. Remember: 1 KJ = 1000 J, 1 mW = 0.001 W. Always convert to base units before dividing.</p>
+</div>
+
+<!-- ===== ETX / PER / BER ===== -->
+<h2>3. Link Quality Metrics</h2>
+
+<h3>BER (Bit Error Rate)</h3>
+<p>The probability that a single bit is received incorrectly. Depends on SNR, modulation, and channel conditions.</p>
+
+<h3>PER (Packet Error Rate)</h3>
+<p>The probability that a packet of <b>L bits</b> contains at least one bit error:</p>
+
+<div class="formula">PER = 1 - (1 - BER)^L</div>
+
+<p>A packet is correct only if <b>all L bits</b> are correct. The probability of that is (1 - BER)^L, so the error probability is its complement.</p>
+
+<div class="box info">
+    <div class="box-title">Example</div>
+    <p>BER = 10^-4, L = 1000 bits: PER = 1 - (1 - 0.0001)^1000 = 1 - 0.9999^1000 &asymp; 1 - 0.9048 = <b>0.0952</b> (about 9.5% of packets have errors).</p>
+</div>
+
+<h3>ETX (Expected Transmission Count)</h3>
+<p>The average number of transmissions needed to successfully deliver one packet:</p>
+
+<div class="formula">ETX = 1 / (1 - PER)</div>
+
+<p>If PER = 0 (perfect link), ETX = 1. If PER = 0.5, ETX = 2 (on average, you transmit twice per successful delivery).</p>
+
+<div class="box warn">
+    <div class="box-title">Full Chain: BER &rarr; PER &rarr; ETX</div>
+    <p>Given BER and packet length L:</p>
+    <p>PER = 1 - (1 - BER)^L &nbsp;&nbsp;&rarr;&nbsp;&nbsp; ETX = 1 / (1 - PER) = 1 / (1 - BER)^L</p>
+</div>
+
+<!-- ===== ETT ===== -->
+<h2>4. ETT (Expected Transmission Time)</h2>
+
+<p>ETT accounts for both link reliability <b>and</b> link speed:</p>
+
+<div class="formula">ETT = ETX &times; S / B</div>
+
+<p>Where:</p>
+<ul>
+    <li><b>ETX</b> = expected transmission count</li>
+    <li><b>S</b> = packet size (bits)</li>
+    <li><b>B</b> = link bandwidth / bit rate (bps)</li>
+</ul>
+
+<h3>ETX vs ETT</h3>
+
+<table>
+    <tr><th>Metric</th><th>Considers</th><th>Best For</th></tr>
+    <tr><td><b>ETX</b></td><td>Reliability only</td><td>Homogeneous networks (same data rate everywhere)</td></tr>
+    <tr><td><b>ETT</b></td><td>Reliability + bandwidth</td><td>Heterogeneous networks (different link speeds)</td></tr>
+</table>
+
+<div class="box info">
+    <div class="box-title">Example Comparison</div>
+    <p>Link A: ETX = 1, B = 1 Mbps, S = 1000 bits &rarr; ETT = 1 &times; 1000 / 1,000,000 = <b>1 ms</b></p>
+    <p>Link B: ETX = 2, B = 10 Mbps, S = 1000 bits &rarr; ETT = 2 &times; 1000 / 10,000,000 = <b>0.2 ms</b></p>
+    <p>ETX alone would prefer Link A, but ETT correctly prefers Link B (faster despite retransmissions).</p>
+</div>
+
+<!-- ===== DELIVERY TIME ===== -->
+<h2>5. Delivery Time</h2>
+
+<p>The total time for a packet to travel from source to destination:</p>
+
+<div class="formula">Delivery Time = L/R + d/v</div>
+
+<p>Where:</p>
+<ul>
+    <li><b>L</b> = packet length (bits)</li>
+    <li><b>R</b> = link data rate (bps) &mdash; this gives the <b>transmission delay</b> (time to push all bits onto the wire)</li>
+    <li><b>d</b> = physical distance (meters)</li>
+    <li><b>v</b> = propagation speed (m/s) &mdash; typically ~2 &times; 10^8 m/s for copper, ~3 &times; 10^8 m/s for wireless</li>
+</ul>
+
+<div class="box info">
+    <div class="box-title">Which Dominates?</div>
+    <p>For <b>short distances</b> (IoT, LAN): propagation delay (d/v) is negligible; transmission delay (L/R) dominates. For <b>long distances</b> (satellite, intercontinental): propagation delay becomes significant.</p>
+</div>
+
+<!-- ===== NYQUIST ===== -->
+<h2>6. Nyquist Sampling Theorem</h2>
+
+<p>To digitize an analog signal without losing information:</p>
+
+<div class="formula">f_s &ge; 2 &times; f_max</div>
+
+<p>Where <b>f_s</b> is the sampling frequency and <b>f_max</b> is the highest frequency component in the signal. The minimum rate 2 &times; f_max is called the <b>Nyquist rate</b>.</p>
+
+<h3>Bit Rate After Sampling</h3>
+
+<div class="formula">Bit Rate = f_s &times; bits_per_sample</div>
+
+<p>Where <b>bits_per_sample</b> = number of quantization bits (e.g., 8-bit = 256 levels, 16-bit = 65536 levels).</p>
+
+<div class="box warn">
+    <div class="box-title">Example: Audio Digitization</div>
+    <p>Voice signal: f_max = 4 kHz &rarr; f_s &ge; 8 kHz. With 8 bits/sample: Bit Rate = 8000 &times; 8 = <b>64 kbps</b> (this is the standard PCM telephone rate).</p>
+</div>
+
+<div class="box danger">
+    <div class="box-title">Aliasing</div>
+    <p>If f_s &lt; 2 &times; f_max, <b>aliasing</b> occurs: high-frequency components fold back and appear as spurious low-frequency signals. The reconstructed signal is distorted and the original cannot be recovered.</p>
+</div>
+
+<!-- ===== JITTER ===== -->
+<h2>7. Jitter</h2>
+
+<p><b>Jitter</b> measures the variation in packet inter-arrival times compared to the expected period:</p>
+
+<div class="formula">Jitter = |P - P&#770;| / P</div>
+
+<p>Where:</p>
+<ul>
+    <li><b>P</b> = expected (nominal) inter-arrival period</li>
+    <li><b>P&#770;</b> = actual measured inter-arrival time</li>
+</ul>
+
+<p>Jitter = 0 means packets arrive perfectly on schedule. Higher jitter indicates more variability, which is problematic for real-time applications (audio, video, control loops).</p>
+
+<div class="box info">
+    <div class="box-title">MCT (Maximum Communication Time)</div>
+    <p><b>MCT</b> is the worst-case communication delay in a network. For real-time IoT systems, the MCT must be less than the application deadline. If MCT &gt; deadline, the system cannot guarantee timely delivery and a different protocol or topology may be needed.</p>
+</div>
+
+<!-- ===== TOPOLOGIES ===== -->
+<h2>8. Network Topologies</h2>
+
+<table>
+    <tr><th>Topology</th><th>Structure</th><th>Pros</th><th>Cons</th></tr>
+    <tr>
+        <td><b>Star</b></td>
+        <td>All nodes connect to a single central hub/gateway</td>
+        <td>Simple, low latency, easy management</td>
+        <td>Single point of failure (hub), limited range</td>
+    </tr>
+    <tr>
+        <td><b>Tree</b></td>
+        <td>Hierarchical, root node with branches</td>
+        <td>Scalable, extends range via multi-hop</td>
+        <td>Root is a bottleneck, branch failure isolates subtree</td>
+    </tr>
+    <tr>
+        <td><b>Ring</b></td>
+        <td>Nodes form a closed loop</td>
+        <td>Predictable latency, simple routing</td>
+        <td>Single break disrupts network (unless dual ring)</td>
+    </tr>
+    <tr>
+        <td><b>Mesh</b></td>
+        <td>Nodes interconnected with multiple paths</td>
+        <td>Redundant, self-healing, no single point of failure</td>
+        <td>Complex routing, higher overhead, more energy</td>
+    </tr>
+</table>
+
+<div class="box info">
+    <div class="box-title">IoT Preference</div>
+    <p><b>Star</b> is used in BLE, LoRaWAN, Sigfox. <b>Mesh</b> is used in Thread, ZigBee, BLE Mesh. <b>Tree</b> appears in RPL/6LoWPAN (DODAG). The choice depends on range, reliability, power, and density requirements.</p>
+</div>
+
+<!-- ===== NETWORK SCALES ===== -->
+<h2>9. Network Scale Classification</h2>
+
+<table>
+    <tr><th>Type</th><th>Range</th><th>Examples</th></tr>
+    <tr><td><b>PAN</b> (Personal Area Network)</td><td>~1&ndash;10 m</td><td>Bluetooth, BLE, ZigBee, NFC</td></tr>
+    <tr><td><b>LAN</b> (Local Area Network)</td><td>~10&ndash;1000 m</td><td>Wi-Fi, Ethernet</td></tr>
+    <tr><td><b>MAN</b> (Metropolitan Area Network)</td><td>~1&ndash;50 km</td><td>WiMAX, city-wide LoRaWAN</td></tr>
+    <tr><td><b>WAN</b> (Wide Area Network)</td><td>&gt;50 km, global</td><td>Cellular (4G/5G), Sigfox, satellite</td></tr>
+</table>
+
+<div class="box warn">
+    <div class="box-title">LPWAN (Low-Power WAN)</div>
+    <p>Technologies like <b>LoRaWAN</b>, <b>Sigfox</b>, and <b>NB-IoT</b> bridge the gap: they offer WAN-scale range (km) with PAN-level power consumption. They use star topology with gateways and are optimized for small, infrequent data transmissions.</p>
+</div>
+
+<!-- ===== SUMMARY FORMULAS ===== -->
+<h2>10. Formula Reference</h2>
+
+<table>
+    <tr><th>Formula</th><th>Meaning</th></tr>
+    <tr><td><code>P_avg = P_act&times;DC + P_slp&times;(1-DC)</code></td><td>Average power with duty cycling</td></tr>
+    <tr><td><code>Lifetime = E_bat / P_avg</code></td><td>Battery lifetime in seconds</td></tr>
+    <tr><td><code>PER = 1 - (1-BER)^L</code></td><td>Packet error rate from bit error rate</td></tr>
+    <tr><td><code>ETX = 1 / (1 - PER)</code></td><td>Expected transmissions per delivery</td></tr>
+    <tr><td><code>ETT = ETX &times; S / B</code></td><td>Expected transmission time</td></tr>
+    <tr><td><code>T_delivery = L/R + d/v</code></td><td>Total delivery time</td></tr>
+    <tr><td><code>f_s &ge; 2 &times; f_max</code></td><td>Nyquist sampling criterion</td></tr>
+    <tr><td><code>BitRate = f_s &times; bits/sample</code></td><td>Digital bit rate after sampling</td></tr>
+    <tr><td><code>Jitter = |P - P&#770;| / P</code></td><td>Normalized arrival time variation</td></tr>
+</table>
+
+</div>
+</body>
+</html>

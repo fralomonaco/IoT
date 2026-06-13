@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Hardware & Motes — IoT</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--card:#1c2128;--card2:#21262d;--ink:#e6edf3;--soft:#8b949e;--line:#30363d;--accent:#58a6ff;--ok:#3fb950;--warn:#e3b341;--no:#ff7b72}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Spline Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:clamp(16px,4vw,48px)}
+.wrap{max-width:800px;margin:0 auto}
+h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(28px,6vw,42px);margin-bottom:8px}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:36px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;font-weight:700;margin:24px 0 10px}
+p{margin-bottom:14px;font-size:15px;color:var(--soft)}
+p b,li b{color:var(--ink)}
+a{color:var(--accent)}
+.back{display:inline-block;margin-bottom:20px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 13px;border-radius:10px}
+.back:hover{border-color:var(--accent);color:var(--accent)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.box.warn{border-left:3px solid var(--warn)}
+.box.info{border-left:3px solid var(--accent)}
+.box.danger{border-left:3px solid var(--no)}
+.box-title{font-weight:700;font-size:14px;margin-bottom:8px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{padding:10px 12px;border:1px solid var(--line);text-align:left}
+th{background:var(--card2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td{color:var(--soft)}
+td b{color:var(--ink)}
+code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--card2);padding:2px 6px;border-radius:4px;color:var(--accent)}
+ul,ol{margin:10px 0 14px 20px;font-size:15px;color:var(--soft)}
+li{margin-bottom:6px}
+.formula{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a href="index.html" class="back">&larr; Home</a>
+<h1>Hardware & Motes</h1>
+<p>Architettura dei nodi sensore, interfacce di comunicazione, campionamento e convergenza IT/OT.</p>
+
+<!-- ───────── ARCHITETTURA MOTE ───────── -->
+<h2>1. Architettura di un Mote</h2>
+<p>Un <b>mote</b> (nodo sensore) e' un dispositivo embedded compatto composto da tre sottosistemi principali:</p>
+
+<table>
+<tr><th>Sottosistema</th><th>Componenti</th><th>Funzione</th></tr>
+<tr><td><b>Sensor Subsystem</b></td><td>Sensori, ADC</td><td>Acquisizione dati dal mondo fisico</td></tr>
+<tr><td><b>Processor Subsystem</b></td><td>MCU, memoria, storage</td><td>Elaborazione e memorizzazione</td></tr>
+<tr><td><b>Communication Subsystem</b></td><td>Radio, antenna</td><td>Trasmissione/ricezione dati</td></tr>
+</table>
+
+<h3>Le 4 operazioni fondamentali</h3>
+<ul>
+<li><b>Sensing</b> — acquisizione dei dati ambientali (temperatura, luce, accelerazione...)</li>
+<li><b>Processing</b> — elaborazione locale (filtraggio, aggregazione, decisioni)</li>
+<li><b>Storing</b> — memorizzazione temporanea in RAM o flash</li>
+<li><b>Communicating</b> — invio dei dati verso il gateway/sink</li>
+</ul>
+
+<div class="box info">
+<div class="box-title">Sensori vs Attuatori</div>
+<p><b>Sensore:</b> converte una grandezza fisica in un segnale elettrico (es. termometro, accelerometro).</p>
+<p><b>Attuatore:</b> converte un segnale elettrico in un'azione fisica (es. motore, valvola, LED).</p>
+</div>
+
+<!-- ───────── ADC ───────── -->
+<h2>2. ADC — Conversione Analogico-Digitale</h2>
+<p>L'<b>Analog-to-Digital Converter</b> converte un segnale analogico continuo in una sequenza di valori digitali discreti. Due parametri chiave:</p>
+<ul>
+<li><b>Frequenza di campionamento</b> (sample rate, f<sub>s</sub>): quanti campioni al secondo</li>
+<li><b>Risoluzione</b> (bit per campione): quanti livelli discreti (es. 8 bit = 256 livelli, 12 bit = 4096 livelli)</li>
+</ul>
+
+<!-- ───────── SPI ───────── -->
+<h2>3. SPI — Serial Peripheral Interface</h2>
+<p>Bus seriale sincrono <b>full-duplex</b> con architettura master-slave.</p>
+
+<h3>4 linee</h3>
+<table>
+<tr><th>Linea</th><th>Direzione</th><th>Funzione</th></tr>
+<tr><td><b>SCLK</b></td><td>Master &rarr; Slave</td><td>Clock di sincronizzazione</td></tr>
+<tr><td><b>MOSI</b></td><td>Master &rarr; Slave</td><td>Master Out, Slave In (dati)</td></tr>
+<tr><td><b>MISO</b></td><td>Slave &rarr; Master</td><td>Master In, Slave Out (dati)</td></tr>
+<tr><td><b>SS</b> (CS)</td><td>Master &rarr; Slave</td><td>Slave Select (attiva lo slave)</td></tr>
+</table>
+
+<div class="box warn">
+<div class="box-title">Vantaggi e limiti SPI</div>
+<p><b>Pro:</b> veloce, full-duplex, semplice da implementare. <b>Contro:</b> servono N linee SS per N slave, solo 1 master, distanze corte.</p>
+</div>
+
+<!-- ───────── I2C ───────── -->
+<h2>4. I2C — Inter-Integrated Circuit</h2>
+<p>Bus seriale sincrono <b>half-duplex</b> con supporto <b>multi-master</b>.</p>
+
+<h3>2 linee</h3>
+<table>
+<tr><th>Linea</th><th>Funzione</th></tr>
+<tr><td><b>SDA</b></td><td>Serial Data — linea dati bidirezionale</td></tr>
+<tr><td><b>SCL</b></td><td>Serial Clock — clock di sincronizzazione</td></tr>
+</table>
+
+<ul>
+<li>Ogni device ha un <b>indirizzo univoco</b> (7 o 10 bit)</li>
+<li>Supporta <b>multi-master</b> con arbitraggio</li>
+<li>Piu' lento di SPI, ma richiede solo 2 fili</li>
+</ul>
+
+<h3>SPI vs I2C a confronto</h3>
+<table>
+<tr><th>Caratteristica</th><th>SPI</th><th>I2C</th></tr>
+<tr><td><b>Duplex</b></td><td>Full-duplex</td><td>Half-duplex</td></tr>
+<tr><td><b>Linee</b></td><td>4 (+ 1 SS per slave)</td><td>2</td></tr>
+<tr><td><b>Velocita'</b></td><td>Piu' veloce (decine di MHz)</td><td>Piu' lento (100/400 kHz std)</td></tr>
+<tr><td><b>Multi-master</b></td><td>No</td><td>Si</td></tr>
+<tr><td><b>Indirizzamento</b></td><td>Linea SS dedicata</td><td>Indirizzo nel frame</td></tr>
+</table>
+
+<!-- ───────── NYQUIST ───────── -->
+<h2>5. Teorema di Nyquist</h2>
+<p>Per campionare correttamente un segnale con frequenza massima <b>f<sub>max</sub></b>, la frequenza di campionamento deve rispettare:</p>
+
+<div class="formula">f<sub>s</sub> &ge; 2 &times; f<sub>max</sub></div>
+
+<p>Se questa condizione non e' rispettata, si verifica <b>aliasing</b>: il segnale ricostruito e' distorto.</p>
+
+<h3>Bit rate generato</h3>
+<div class="formula">Bit rate = f<sub>s</sub> &times; bit/campione</div>
+
+<h3>Esempi pratici</h3>
+<table>
+<tr><th>Segnale</th><th>f<sub>max</sub></th><th>f<sub>s</sub> (Nyquist)</th><th>Risoluzione</th><th>Bit rate</th></tr>
+<tr><td><b>ECG</b></td><td>250 Hz</td><td>500 Hz</td><td>12 bit</td><td>500 &times; 12 = <b>6 kbps</b></td></tr>
+<tr><td><b>Audio (telefonia)</b></td><td>4 kHz</td><td>8 kHz</td><td>8 bit</td><td>8000 &times; 8 = <b>64 kbps</b></td></tr>
+<tr><td><b>Audio CD</b></td><td>22.05 kHz</td><td>44.1 kHz</td><td>16 bit</td><td>44100 &times; 16 = <b>705.6 kbps</b></td></tr>
+</table>
+
+<div class="box info">
+<div class="box-title">Regola pratica</div>
+<p>Segnali IoT (temperatura, umidita', pressione) hanno frequenze molto basse (pochi Hz), quindi richiedono bit rate minimi. Segnali come vibrazione o audio richiedono campionamento molto piu' rapido.</p>
+</div>
+
+<!-- ───────── IT/OT ───────── -->
+<h2>6. Convergenza IT/OT e Industry 4.0</h2>
+
+<ul>
+<li><b>IT (Information Technology):</b> sistemi di elaborazione dati, reti aziendali, cloud, database</li>
+<li><b>OT (Operational Technology):</b> sistemi di controllo industriale, PLC, SCADA, fieldbus</li>
+</ul>
+
+<p>La <b>convergenza IT/OT</b> e' il pilastro di <b>Industry 4.0</b>: i dati raccolti dai dispositivi OT (sensori, attuatori) vengono integrati nei sistemi IT (cloud, analytics, AI) per ottimizzare i processi produttivi.</p>
+
+<div class="box warn">
+<div class="box-title">Sfide della convergenza</div>
+<p>I sistemi OT hanno requisiti di <b>real-time</b>, <b>affidabilita'</b> e <b>sicurezza</b> molto diversi dai sistemi IT. L'integrazione richiede protocolli, architetture e competenze ibride.</p>
+</div>
+
+</div>
+</body>
+</html>

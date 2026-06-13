@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MQTT - Message Queuing Telemetry Transport</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--card:#1c2128;--card2:#21262d;--ink:#e6edf3;--soft:#8b949e;--line:#30363d;--accent:#58a6ff;--ok:#3fb950;--warn:#e3b341;--no:#ff7b72}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Spline Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:clamp(16px,4vw,48px)}
+.wrap{max-width:800px;margin:0 auto}
+h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(28px,6vw,42px);margin-bottom:8px}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:36px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;font-weight:700;margin:24px 0 10px}
+p{margin-bottom:14px;font-size:15px;color:var(--soft)}
+p b,li b{color:var(--ink)}
+a{color:var(--accent)}
+.back{display:inline-block;margin-bottom:20px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 13px;border-radius:10px}
+.back:hover{border-color:var(--accent);color:var(--accent)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.box.warn{border-left:3px solid var(--warn)}
+.box.info{border-left:3px solid var(--accent)}
+.box.danger{border-left:3px solid var(--no)}
+.box-title{font-weight:700;font-size:14px;margin-bottom:8px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{padding:10px 12px;border:1px solid var(--line);text-align:left}
+th{background:var(--card2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td{color:var(--soft)}
+td b{color:var(--ink)}
+code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--card2);padding:2px 6px;border-radius:4px;color:var(--accent)}
+ul,ol{margin:10px 0 14px 20px;font-size:15px;color:var(--soft)}
+li{margin-bottom:6px}
+.formula{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a href="index.html" class="back">&larr; Torna alla Home</a>
+<h1>MQTT</h1>
+<p style="font-size:17px;color:var(--ink);margin-bottom:24px;">Message Queuing Telemetry Transport &mdash; Protocollo publish/subscribe leggero per IoT su TCP.</p>
+
+<!-- ============================================================ -->
+<h2>1. Paradigma Publish/Subscribe</h2>
+<p>MQTT usa il paradigma <b>publish/subscribe</b> con un <b>broker</b> centrale che funge da intermediario. I client non comunicano direttamente tra loro:</p>
+<ul>
+<li><b>Publisher</b>: invia messaggi su un <b>topic</b> al broker.</li>
+<li><b>Subscriber</b>: si iscrive a uno o piu topic presso il broker.</li>
+<li><b>Broker</b>: riceve tutti i messaggi pubblicati e li inoltra ai subscriber interessati.</li>
+</ul>
+<p>Questo <b>disaccoppia</b> produttori e consumatori nello spazio (non devono conoscersi), nel tempo (non devono essere online contemporaneamente, con persistent sessions) e nella sincronizzazione (operazioni asincrone).</p>
+
+<div class="box info">
+<div class="box-title">Trasporto: TCP (porta 1883, o 8883 con TLS)</div>
+<p>MQTT usa <b>TCP</b> come trasporto, quindi la consegna dei pacchetti e gia garantita a livello di trasporto. I livelli QoS di MQTT aggiungono garanzie <b>a livello applicativo</b> (es. evitare duplicati, garantire esattamente una consegna al subscriber).</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>2. Topic</h2>
+<p>I topic MQTT sono stringhe UTF-8 organizzate in una <b>gerarchia</b> separata da <code>/</code>:</p>
+<div class="formula">deib/antlab/room5/temperature</div>
+<p>Caratteristiche dei topic:</p>
+<ul>
+<li>Sono <b>case-sensitive</b>: <code>Temperature</code> &ne; <code>temperature</code></li>
+<li>Non vanno creati esplicitamente: esistono nel momento in cui qualcuno ci pubblica o si iscrive</li>
+<li>Un topic che inizia con <code>$</code> (es. <code>$SYS/</code>) e riservato al broker per statistiche interne</li>
+</ul>
+
+<h3>2.1 Wildcards</h3>
+<p>I subscriber possono usare wildcards nei topic filter:</p>
+
+<table>
+<tr><th>Wildcard</th><th>Tipo</th><th>Regola</th><th>Esempio</th></tr>
+<tr><td><code>+</code></td><td><b>Single-level</b></td><td>Sostituisce esattamente <b>un livello</b></td><td><code>deib/+/room5/temperature</code> matcha <code>deib/antlab/room5/temperature</code> e <code>deib/necstlab/room5/temperature</code></td></tr>
+<tr><td><code>#</code></td><td><b>Multi-level</b></td><td>Sostituisce <b>zero o piu livelli</b>. Deve essere <b>l'ultimo carattere</b> del topic filter.</td><td><code>deib/antlab/#</code> matcha <code>deib/antlab/room5/temperature</code>, <code>deib/antlab/room3/humidity</code>, e anche <code>deib/antlab</code></td></tr>
+</table>
+
+<div class="box warn">
+<div class="box-title">Exam Tip: Wildcards</div>
+<p><code>#</code> puo stare <b>solo alla fine</b>. <code>deib/#/temperature</code> e <b>INVALIDO</b>. <code>+</code> puo stare in qualsiasi posizione. <code>deib/+/+/temperature</code> e valido. Attenzione: <code>#</code> da solo (<code>subscribe("#")</code>) matcha <b>tutti</b> i topic (esclusi quelli che iniziano con $).</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>3. CONNECT Message</h2>
+<p>Il primo messaggio inviato dal client al broker dopo la connessione TCP. Contiene i seguenti campi principali:</p>
+
+<table>
+<tr><th>Campo</th><th>Descrizione</th></tr>
+<tr><td><b>clientId</b></td><td>Identificatore univoco del client. Obbligatorio. Il broker lo usa per tracciare la sessione.</td></tr>
+<tr><td><b>cleanSession</b></td><td><code>true</code>: il broker scarta sessioni precedenti. <code>false</code>: il broker ripristina sottoscrizioni e messaggi in coda.</td></tr>
+<tr><td><b>username / password</b></td><td>Credenziali opzionali per l'autenticazione.</td></tr>
+<tr><td><b>lastWillTopic</b></td><td>Topic su cui pubblicare il Last Will Message.</td></tr>
+<tr><td><b>lastWillQoS</b></td><td>QoS del Last Will Message (0, 1, o 2).</td></tr>
+<tr><td><b>lastWillMessage</b></td><td>Payload del messaggio di "testamento".</td></tr>
+<tr><td><b>keepAlive</b></td><td>Intervallo massimo (in secondi) tra due messaggi del client. Se superato, il broker considera il client disconnesso.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>4. CONNACK Return Codes</h2>
+<p>Il broker risponde con un CONNACK che contiene un return code:</p>
+
+<table>
+<tr><th>Codice</th><th>Significato</th></tr>
+<tr><td><b>0</b></td><td>Connessione accettata (OK)</td></tr>
+<tr><td><b>1</b></td><td>Rifiutata: versione protocollo non supportata (bad version)</td></tr>
+<tr><td><b>2</b></td><td>Rifiutata: client identifier rifiutato (ID rejected)</td></tr>
+<tr><td><b>3</b></td><td>Rifiutata: server non disponibile (server unavailable)</td></tr>
+<tr><td><b>4</b></td><td>Rifiutata: username/password errati (bad credentials)</td></tr>
+<tr><td><b>5</b></td><td>Rifiutata: client non autorizzato (unauthorized)</td></tr>
+</table>
+
+<div class="box info">
+<div class="box-title">CONNACK contiene anche Session Present</div>
+<p>Se il client si connette con <code>cleanSession=false</code> e il broker ha una sessione salvata, il flag <b>Session Present</b> nel CONNACK sara 1. Questo dice al client che le sue vecchie sottoscrizioni sono ancora attive.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>5. QoS Levels</h2>
+<p>MQTT definisce tre livelli di Quality of Service. Il QoS si applica <b>per singolo messaggio</b> e regola la garanzia di consegna tra mittente e destinatario.</p>
+
+<h3>QoS 0 &mdash; At Most Once (Fire & Forget)</h3>
+<div class="box">
+<div class="box-title">Flusso</div>
+<p><code>Sender --[PUBLISH]--> Receiver</code></p>
+<p>Nessuna conferma. Il messaggio puo essere <b>perso</b>. Usato per dati non critici ad alta frequenza (es. letture periodiche di un sensore).</p>
+</div>
+
+<h3>QoS 1 &mdash; At Least Once</h3>
+<div class="box">
+<div class="box-title">Flusso</div>
+<p><code>Sender --[PUBLISH]--> Receiver</code></p>
+<p><code>Receiver --[PUBACK]--> Sender</code></p>
+<p>Il sender conserva il messaggio finche non riceve PUBACK. Se non arriva, <b>ritrasmette</b> con il flag DUP=1. Questo puo causare <b>duplicati</b> al receiver.</p>
+</div>
+
+<h3>QoS 2 &mdash; Exactly Once</h3>
+<div class="box">
+<div class="box-title">Flusso (4-way handshake)</div>
+<p><code>Sender --[PUBLISH]--> Receiver</code></p>
+<p><code>Receiver --[PUBREC]--> Sender</code> (PUBlish RECeived)</p>
+<p><code>Sender --[PUBREL]--> Receiver</code> (PUBlish RELease)</p>
+<p><code>Receiver --[PUBCOMP]--> Sender</code> (PUBlish COMPlete)</p>
+<p>Garantisce <b>esattamente una</b> consegna. Il costo e alto: 4 messaggi per un singolo publish. Usato per dati critici (es. comandi di billing, allarmi).</p>
+</div>
+
+<div class="box danger">
+<div class="box-title">QoS Publisher vs Subscriber</div>
+<p>Il QoS del messaggio consegnato al subscriber e il <b>minimo</b> tra il QoS del publisher e il QoS della sottoscrizione. Se il publisher usa QoS 2 ma il subscriber si e iscritto con QoS 1, il messaggio viene consegnato con <b>QoS 1</b>. Formula:</p>
+</div>
+<div class="formula">QoS_effettivo = min(QoS_publish, QoS_subscribe)</div>
+
+<div class="box warn">
+<div class="box-title">Exam Tip: Contare i messaggi</div>
+<p>QoS 0 = <b>1 msg</b>, QoS 1 = <b>2 msg</b>, QoS 2 = <b>4 msg</b>. In un esercizio energetico, moltiplica per E_tx ed E_rx di conseguenza. Ricorda che il QoS si applica <b>due volte</b>: publisher&rarr;broker e broker&rarr;subscriber (possono avere QoS diversi!).</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>6. Retain Flag</h2>
+<p>Quando un publisher invia un messaggio con <b>retain=true</b>, il broker <b>conserva</b> l'ultimo messaggio pubblicato su quel topic. Quando un nuovo subscriber si iscrive, riceve <b>immediatamente</b> il retained message, senza dover aspettare la prossima pubblicazione.</p>
+
+<div class="box">
+<div class="box-title">Esempio pratico</div>
+<p>Un sensore pubblica la temperatura ogni 10 minuti con retain=true. Un client si connette alle 14:03. Senza retain, dovrebbe aspettare fino alle 14:10 per il primo dato. Con retain, riceve subito l'ultimo valore (es. quello delle 14:00).</p>
+</div>
+
+<div class="box info">
+<div class="box-title">Un solo retained message per topic</div>
+<p>Il broker conserva <b>solo l'ultimo</b> messaggio retained per ogni topic. Pubblicare un retained message con payload vuoto <b>cancella</b> il retained message precedente.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>7. Last Will and Testament (LWT)</h2>
+<p>Il client specifica un messaggio di "testamento" nel CONNECT. Se il client si <b>disconnette inaspettatamente</b> (senza inviare DISCONNECT), il broker pubblica automaticamente il Last Will Message sul topic indicato.</p>
+
+<div class="box">
+<div class="box-title">Quando viene pubblicato il LWT?</div>
+<ul>
+<li>Il broker rileva un <b>errore di rete</b> (connessione TCP interrotta).</li>
+<li>Il client non invia messaggi entro il periodo di <b>keepAlive</b> (niente PINGREQ).</li>
+<li>Il client chiude la connessione <b>senza inviare DISCONNECT</b>.</li>
+</ul>
+<p><b>NON</b> viene pubblicato se il client si disconnette <b>normalmente</b> con un messaggio DISCONNECT.</p>
+</div>
+
+<div class="box warn">
+<div class="box-title">Exam Tip: LWT + Retain</div>
+<p>Combinazione potente: se il LWT ha retain=true, i nuovi subscriber sapranno subito che il dispositivo e offline. Esempio: LWT su <code>devices/sensor1/status</code> con payload <code>"offline"</code> e retain=true.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>8. KeepAlive</h2>
+<p>Il campo <b>keepAlive</b> nel CONNECT specifica l'intervallo massimo (in secondi) tra due messaggi del client. Se il client non ha dati da inviare, deve mandare un <b>PINGREQ</b>.</p>
+
+<div class="box">
+<div class="box-title">Meccanismo</div>
+<ol>
+<li>Client invia <b>PINGREQ</b> al broker.</li>
+<li>Broker risponde con <b>PINGRESP</b>.</li>
+<li>Se il broker non riceve nessun messaggio dal client entro <b>1.5 &times; keepAlive</b>, chiude la connessione e pubblica il LWT.</li>
+</ol>
+</div>
+
+<div class="formula">Timeout disconnessione = 1.5 &times; keepAlive</div>
+
+<div class="box info">
+<div class="box-title">keepAlive = 0</div>
+<p>Se keepAlive e impostato a 0, il meccanismo e <b>disabilitato</b>. Il broker non chiudera mai la connessione per inattivita. Sconsigliato in produzione.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>9. Persistent Sessions</h2>
+<p>Quando un client si connette con <b>cleanSession=false</b>, il broker mantiene una <b>sessione persistente</b> che include:</p>
+<ul>
+<li>Tutte le <b>sottoscrizioni</b> del client</li>
+<li>Messaggi <b>QoS 1 e QoS 2 non confermati</b></li>
+<li>Messaggi <b>QoS 1 e QoS 2 arrivati mentre il client era offline</b></li>
+</ul>
+<p>Quando il client si riconnette (con lo stesso clientId e cleanSession=false), il broker ripristina la sessione e invia i messaggi in coda.</p>
+
+<div class="box danger">
+<div class="box-title">Attenzione: QoS 0 non viene salvato</div>
+<p>I messaggi QoS 0 pubblicati mentre il client e offline vengono <b>persi</b>, anche con sessione persistente. Solo QoS 1 e QoS 2 vengono messi in coda dal broker.</p>
+</div>
+
+<div class="box warn">
+<div class="box-title">Exam Tip</div>
+<p>Se la domanda chiede "il client riceve i messaggi pubblicati mentre era offline?" la risposta dipende da <b>due condizioni</b>: (1) cleanSession=false, e (2) i messaggi devono essere QoS &ge; 1.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>10. MQTT-SN (Sensor Networks)</h2>
+<p>MQTT-SN e una variante di MQTT progettata per <b>reti di sensori</b> che usano <b>UDP</b> (o ZigBee, BLE) anziche TCP.</p>
+
+<h3>Differenze principali con MQTT</h3>
+<table>
+<tr><th>Aspetto</th><th>MQTT</th><th>MQTT-SN</th></tr>
+<tr><td><b>Trasporto</b></td><td>TCP</td><td>UDP (o altri non-TCP)</td></tr>
+<tr><td><b>Topic</b></td><td>Stringhe UTF-8</td><td><b>Topic ID</b> (2 byte) per ridurre overhead; mapping tramite REGISTER</td></tr>
+<tr><td><b>Discovery</b></td><td>Il client deve conoscere l'indirizzo del broker</td><td>Il gateway invia <b>ADVERTISE</b> periodici; i client inviano <b>SEARCHGW</b></td></tr>
+<tr><td><b>Architettura</b></td><td>Client &harr; Broker</td><td>Client &harr; <b>Gateway</b> &harr; Broker (il gateway traduce MQTT-SN in MQTT)</td></tr>
+</table>
+
+<h3>Tipi di Gateway</h3>
+<ul>
+<li><b>Transparent Gateway</b>: mantiene una connessione MQTT separata per ogni client MQTT-SN. Semplice ma non scala bene.</li>
+<li><b>Aggregating Gateway</b>: usa una <b>singola connessione MQTT</b> verso il broker per tutti i client MQTT-SN. Piu efficiente, ma piu complesso.</li>
+</ul>
+
+<div class="box info">
+<div class="box-title">Forwarder</div>
+<p>Un <b>Forwarder</b> e un componente ancora piu semplice del Gateway: non comprende il protocollo MQTT-SN, si limita a incapsulare i frame e inoltrarli al Gateway. Utile per estendere la copertura radio.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>11. Confronto CoAP vs MQTT</h2>
+
+<table>
+<tr><th>Aspetto</th><th>CoAP</th><th>MQTT</th></tr>
+<tr><td><b>Paradigma</b></td><td>Request/Response (REST) + Observe</td><td>Publish/Subscribe</td></tr>
+<tr><td><b>Trasporto</b></td><td>UDP</td><td>TCP</td></tr>
+<tr><td><b>Header minimo</b></td><td><b>4 byte</b></td><td><b>2 byte</b></td></tr>
+<tr><td><b>Modello comunicazione</b></td><td>1-to-1 (client-server)</td><td>Many-to-many (tramite broker)</td></tr>
+<tr><td><b>QoS</b></td><td>CON (affidabile) o NON (best-effort)</td><td>3 livelli: QoS 0, 1, 2</td></tr>
+<tr><td><b>Discovery</b></td><td><code>/.well-known/core</code></td><td>Non previsto dal protocollo</td></tr>
+<tr><td><b>NAT traversal</b></td><td>Difficile (UDP + server push)</td><td>Facile (connessione TCP persistente)</td></tr>
+<tr><td><b>Caching</b></td><td>Si (risposte REST cacheable)</td><td>Solo retained message</td></tr>
+<tr><td><b>Overhead di connessione</b></td><td>Nessuno (UDP, connectionless)</td><td>TCP handshake + CONNECT/CONNACK</td></tr>
+<tr><td><b>Adatto a</b></td><td>Dispositivi molto constrained, reti lossy, comunicazione device-to-device</td><td>Cloud IoT, telemetria, notifiche, reti affidabili</td></tr>
+<tr><td><b>Variante constrained</b></td><td>E gia constrained</td><td>MQTT-SN (su UDP)</td></tr>
+</table>
+
+<div class="box warn">
+<div class="box-title">Exam Tip: Quando scegliere quale</div>
+<ul>
+<li>Usa <b>CoAP</b> se: dispositivi molto limitati, comunicazione device-to-device, serve REST/caching, rete lossy (UDP gestisce meglio il jitter).</li>
+<li>Usa <b>MQTT</b> se: serve un broker per disaccoppiamento, many-to-many, sessioni persistenti, rete affidabile (TCP), integrazione cloud.</li>
+<li>In molte architetture IoT reali, <b>CoAP</b> si usa nella rete locale (sensori &harr; gateway) e <b>MQTT</b> dal gateway al cloud.</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<h2>12. Riepilogo Rapido per l'Esame</h2>
+
+<div class="box info">
+<div class="box-title">Checklist MQTT</div>
+<ul>
+<li>MQTT = <b>Publish/Subscribe su TCP</b> con broker centrale</li>
+<li>Topic gerarchici con <code>/</code>, wildcards: <code>+</code> (single) e <code>#</code> (multi, solo alla fine)</li>
+<li>QoS 0 = <b>1 msg</b>, QoS 1 = <b>2 msg</b> (PUBACK), QoS 2 = <b>4 msg</b> (PUBREC/PUBREL/PUBCOMP)</li>
+<li>QoS effettivo = <b>min(QoS_publish, QoS_subscribe)</b></li>
+<li><b>Retain</b>: broker salva ultimo messaggio, nuovi subscriber lo ricevono subito</li>
+<li><b>LWT</b>: pubblicato dal broker se il client si disconnette <b>senza DISCONNECT</b></li>
+<li><b>KeepAlive</b>: timeout = <b>1.5 &times; keepAlive</b>, usa PINGREQ/PINGRESP</li>
+<li><b>Persistent Sessions</b>: cleanSession=false, solo QoS &ge; 1 in coda</li>
+<li><b>MQTT-SN</b>: su UDP, usa Topic ID (2 byte), Gateway (transparent/aggregating)</li>
+<li>CONNACK codes: <b>0</b>=OK, <b>1</b>=bad version, <b>2</b>=ID rejected, <b>3</b>=unavailable, <b>4</b>=bad creds, <b>5</b>=unauthorized</li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>

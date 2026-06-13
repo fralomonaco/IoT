@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internet of Things — Quiz Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;--bg2:#161b22;--card:#1c2128;--card2:#21262d;--ink:#e6edf3;--soft:#8b949e;--line:#30363d;
+    --coap:#58a6ff;--mqtt:#a371f7;--zigbee:#3fb950;--lora:#f0883e;--rfid:#ff7b72;
+    --ble:#79c0ff;--thread:#d2a8ff;--wired:#ffa657;--hw:#56d364;--wireless:#f778ba;
+    --energy:#e3b341;
+    --ok:#3fb950;--no:#ff7b72;--gold:#e3b341;
+    --shadow:0 20px 50px -20px rgba(0,0,0,.7);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:'Spline Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;
+    padding:clamp(14px,3.5vw,40px);min-height:100vh;
+    background-image:radial-gradient(circle at 8% 0%,rgba(88,166,255,.08),transparent 40%),radial-gradient(circle at 95% 12%,rgba(163,113,247,.08),transparent 42%),radial-gradient(circle at 50% 110%,rgba(63,185,80,.08),transparent 45%);}
+  .wrap{max-width:760px;margin:0 auto}
+  .hide{display:none!important}
+  header{margin-bottom:22px}
+  .kicker{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--soft);margin-bottom:8px}
+  h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(32px,8vw,56px);line-height:.95;letter-spacing:-.02em}
+  h1 em{font-style:italic;font-weight:400;background:linear-gradient(90deg,var(--coap),var(--mqtt));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+  .levelcard{padding:18px 20px;margin:18px 0;display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,var(--card2),var(--card))}
+  .lvlbadge{width:58px;height:58px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:900;font-size:24px;color:#0d1117;background:linear-gradient(135deg,var(--gold),#f0883e);box-shadow:0 6px 18px -6px rgba(227,179,65,.6)}
+  .lvlmeta{flex:1;min-width:0}
+  .lvltitle{font-family:'Fraunces',serif;font-weight:600;font-size:18px}
+  .lvlsub{font-size:12.5px;color:var(--soft);margin-top:1px}
+  .xpbar{height:9px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:9px}
+  .xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--coap),var(--mqtt));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+  .statsrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  @media(max-width:560px){.statsrow{grid-template-columns:1fr}}
+  .scard{padding:16px;display:flex;align-items:center;gap:14px}
+  .scard .meta .t{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+  .scard .meta .v{font-family:'Fraunces',serif;font-weight:600;font-size:26px;line-height:1.1;margin-top:2px}
+  .scard .meta .v small{font-size:14px;color:var(--soft)}
+  .donut-wrap{position:relative;flex:none}
+  .donut-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .donut-center .pc{font-family:'Fraunces',serif;font-weight:600}
+  .sec{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin:6px 4px 12px}
+  .mastery{padding:16px 18px;margin-bottom:18px}
+  .mrow{display:flex;align-items:center;gap:12px;padding:8px 0}
+  .mrow .nm{flex:none;width:170px;font-size:13.5px;font-weight:500;display:flex;align-items:center;gap:8px}
+  .dot{width:10px;height:10px;border-radius:4px;flex:none}
+  .mtrack{flex:1;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+  .mtrack i{display:block;height:100%;border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+  .mrow .pct{flex:none;width:64px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--soft)}
+  .chart-wrap{padding:18px;margin-bottom:18px}
+  .chart-title{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:12px}
+  .chart-svg{width:100%;height:120px;display:block}
+  .chart-legend{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap;font-size:12px;color:var(--soft)}
+  .chart-legend span{display:flex;align-items:center;gap:5px}
+  .playgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(max-width:560px){.playgrid{grid-template-columns:1fr}}
+  .pbtn{padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;text-align:left;transition:transform .12s,border-color .12s;-webkit-tap-highlight-color:transparent;color:var(--ink);font-family:inherit}
+  .pbtn:hover{transform:translateY(-2px);border-color:var(--soft)}
+  .pbtn:active{transform:scale(.98)}
+  .pbtn.big{grid-column:1/-1;background:linear-gradient(135deg,var(--coap),#1f6feb);border:none;color:#fff}
+  .pbtn.review{grid-column:1/-1;background:linear-gradient(135deg,var(--no),#da3633);border:none;color:#fff}
+  .pbtn .lab{font-weight:700;font-size:16px;display:flex;align-items:center;gap:9px}
+  .pbtn .meta2{font-size:12px;color:var(--soft);margin-top:3px}
+  .pbtn.big .meta2,.pbtn.review .meta2{color:rgba(255,255,255,.7)}
+  .qtop{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .qtop .back{background:none;border:1px solid var(--line);color:var(--soft);border-radius:12px;padding:8px 12px;cursor:pointer;font-family:inherit;font-size:13px}
+  .qprog{flex:1;height:8px;border-radius:6px;background:var(--line);overflow:hidden}
+  .qprog i{display:block;height:100%;background:linear-gradient(90deg,var(--coap),var(--mqtt));transition:width .3s}
+  .qcount{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--soft)}
+  .streakchip{font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600;color:var(--gold);display:flex;align-items:center;gap:5px}
+  .qcard{padding:24px 22px}
+  .qtag{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:4px 11px;border-radius:20px;margin-bottom:14px}
+  .qtext{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(20px,4.5vw,26px);line-height:1.25;margin-bottom:20px}
+  .opt{display:block;width:100%;text-align:left;padding:15px 16px;margin-bottom:10px;border:1.5px solid var(--line);border-radius:14px;background:var(--card2);color:var(--ink);font-family:inherit;font-size:15px;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+  .opt:hover:not(:disabled){border-color:var(--soft)}.opt:disabled{cursor:default}
+  .opt.correct{border-color:var(--ok);background:rgba(63,185,80,.16);font-weight:600}
+  .opt.wrong{border-color:var(--no);background:rgba(255,123,114,.14)}
+  .opt .mk{float:right;font-weight:700}
+  .expl{margin-top:6px;padding:14px 16px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:14px;color:var(--soft);display:none}
+  .expl.show{display:block;animation:pop .3s ease}.expl b{color:var(--ink)}
+  .nextbtn{margin-top:16px;width:100%;padding:15px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--coap),#1f6feb);color:#fff;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;display:none}
+  .nextbtn.show{display:block;animation:pop .3s ease}
+  .floatxp{position:fixed;left:50%;top:40%;transform:translateX(-50%);font-family:'Fraunces',serif;font-weight:900;font-size:42px;color:var(--gold);pointer-events:none;opacity:0;text-shadow:0 4px 20px rgba(227,179,65,.5)}
+  .floatxp.go{animation:floatup 1s ease forwards}
+  @keyframes floatup{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}25%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+  @keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}.shake{animation:shake .35s}
+  .result{padding:30px 24px;text-align:center}
+  .result .emoji{font-size:54px}.result h2{font-family:'Fraunces',serif;font-weight:900;font-size:32px;margin:8px 0}
+  .result .msg{color:var(--soft);margin-bottom:20px}
+  .rstats{display:flex;justify-content:center;gap:26px;margin:18px 0 24px;flex-wrap:wrap}
+  .rstats div .n{font-family:'Fraunces',serif;font-weight:600;font-size:30px}
+  .rstats div .l{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+  .rbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .rbtns button{padding:14px 24px;border-radius:14px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
+  .rbtns button.primary{border:none;background:linear-gradient(135deg,var(--coap),#1f6feb);color:#fff}
+  footer{margin-top:26px;text-align:center;color:var(--soft);font-size:12px;font-family:'IBM Plex Mono',monospace}
+  .reset{margin-top:12px;background:none;border:1px solid var(--line);color:var(--soft);font-size:11px;padding:6px 14px;border-radius:20px;cursor:pointer;font-family:'IBM Plex Mono',monospace}
+  .auth-bar{margin-bottom:16px;padding:10px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:13px;flex-wrap:wrap}
+  .auth-bar img{width:24px;height:24px;border-radius:50%}
+  .auth-bar .name{font-weight:600;flex:1}
+  .auth-bar button,.auth-google-btn{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:6px 14px;border-radius:20px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--soft);display:flex;align-items:center;gap:6px}
+  .auth-google-btn:hover{border-color:var(--coap);color:var(--coap)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="home">
+    <header>
+      <div class="kicker">Internet of Things &middot; allenamento</div>
+      <h1>Quiz <em>Arcade</em></h1>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+        <a href="index.html" style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 13px;border-radius:10px">&larr; Home</a>
+      </div>
+    </header>
+    <div class="auth-bar" id="authBar"></div>
+    <div class="card levelcard">
+      <div class="lvlbadge" id="lvlNum">1</div>
+      <div class="lvlmeta">
+        <div class="lvltitle" id="lvlTitle">Matricola</div>
+        <div class="lvlsub" id="lvlSub">0 / 150 XP al prossimo livello</div>
+        <div class="xpbar"><i id="xpFill" style="width:0%"></i></div>
+      </div>
+    </div>
+    <div class="statsrow">
+      <div class="card scard"><div id="accDonut"></div><div class="meta"><div class="t">Precisione (ultime 300)</div><div class="v" id="accV">&mdash;</div></div></div>
+      <div class="card scard"><div class="meta"><div class="t">Risposte totali</div><div class="v" id="ansV">0</div></div></div>
+      <div class="card scard"><div class="meta"><div class="t">Streak record</div><div class="v" id="bestV">0 <small>&#x1F525;</small></div></div></div>
+    </div>
+    <div class="sec">Andamento ultime 300 risposte</div>
+    <div class="card chart-wrap">
+      <div class="chart-title">Precisione per blocchi da 30</div>
+      <svg class="chart-svg" id="chartSvg" viewBox="0 0 700 120" preserveAspectRatio="none"></svg>
+      <div class="chart-legend"><span><i class="dot" style="background:var(--ok)"></i> Corrette</span><span><i class="dot" style="background:var(--no)"></i> Sbagliate</span></div>
+    </div>
+    <div class="sec">Padronanza per argomento</div>
+    <div class="card mastery" id="mastery"></div>
+    <div class="sec">Gioca</div>
+    <div class="playgrid" id="playgrid"></div>
+    <footer>
+      <div id="fnote"></div>
+      <button class="reset" onclick="resetAll()">&#8634; Azzera statistiche</button>
+    </footer>
+  </div>
+  <div id="quiz" class="hide">
+    <div class="qtop">
+      <button class="back" onclick="goHome()">&larr; Esci</button>
+      <div class="qprog"><i id="qProg" style="width:0%"></i></div>
+      <div class="qcount" id="qCount">1/10</div>
+      <div class="streakchip" id="qStreak">&#x1F525; 0</div>
+    </div>
+    <div class="card qcard">
+      <span class="qtag" id="qTag"></span>
+      <div class="qtext" id="qText"></div>
+      <div id="qOpts"></div>
+      <div class="expl" id="qExpl"></div>
+      <button class="nextbtn" id="qNext" onclick="nextQ()">Avanti &rarr;</button>
+    </div>
+  </div>
+  <div id="result" class="hide">
+    <div class="card result">
+      <div class="emoji" id="rEmoji"></div>
+      <h2 id="rTitle">Sessione completata!</h2>
+      <div class="msg" id="rMsg"></div>
+      <div class="rstats">
+        <div><div class="n" id="rScore">0/0</div><div class="l">corrette</div></div>
+        <div><div class="n" id="rXp">+0</div><div class="l">XP</div></div>
+        <div><div class="n" id="rAcc">0%</div><div class="l">precisione</div></div>
+      </div>
+      <div class="rbtns">
+        <button class="primary" onclick="replay()">Rigioca &#8635;</button>
+        <button onclick="goHome()">Home</button>
+      </div>
+    </div>
+  </div>
+  <div class="floatxp" id="floatxp"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="questions.js"></script>
+<script>
+let _db=null,currentUser=null;
+const TOPICS={
+  coap:{name:"CoAP",color:"var(--coap)"},
+  mqtt:{name:"MQTT",color:"var(--mqtt)"},
+  zigbee:{name:"802.15.4 / ZigBee",color:"var(--zigbee)"},
+  lora:{name:"LoRa / LoRaWAN",color:"var(--lora)"},
+  rfid:{name:"RFID / DFA",color:"var(--rfid)"},
+  ble:{name:"Bluetooth / BLE",color:"var(--ble)"},
+  thread:{name:"Thread / 6LoWPAN",color:"var(--thread)"},
+  wired:{name:"Wired Connectivity",color:"var(--wired)"},
+  hw:{name:"Hardware & Motes",color:"var(--hw)"},
+  wireless:{name:"Wireless Propagation",color:"var(--wireless)"},
+  energy:{name:"Energy & Networking",color:"var(--energy)"}
+};
+
+const KEY="iot_quiz_v1";
+let S={xp:0,best:0,stats:{},history:[],wrongIds:[]};
+try{const s=localStorage.getItem(KEY);if(s){const p=JSON.parse(s);S=Object.assign(S,p);if(!S.history)S.history=[];if(!S.wrongIds)S.wrongIds=[];}}catch(e){}
+Object.keys(TOPICS).forEach(t=>{if(!S.stats[t])S.stats[t]={ans:0,ok:0};});
+
+function save(){
+  if(currentUser&&_db){
+    _db.collection("iot_users").doc(currentUser.uid).set({state:S}).catch(console.error);
+  }
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+}
+
+function renderAuthBar(){
+  const bar=document.getElementById("authBar");
+  if(currentUser){
+    bar.innerHTML=`<img src="${currentUser.photoURL||''}" alt=""><span class="name">${currentUser.displayName||currentUser.email}</span><button onclick="_signOut()">Esci</button>`;
+  } else {
+    bar.innerHTML=`<button class="auth-google-btn" onclick="_signIn()"><svg width="14" height="14" viewBox="0 0 48 48" style="flex:none"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.2l6.8-6.8C35.8 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.4 13 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.4c-.5 2.8-2.1 5.1-4.5 6.7l7 5.4c4.1-3.8 6.5-9.4 6.5-16.1z"/><path fill="#FBBC05" d="M10.6 28.6A14.4 14.4 0 0 1 9.5 24c0-1.6.3-3.2.8-4.6l-7.9-6.1A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7-5.4c-2 1.4-4.6 2.2-8.2 2.2-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Login con Google</button>`;
+  }
+}
+
+async function _initFirebase(){
+  const firebaseConfig={
+    apiKey:"AIzaSyCYjl2v4BODNsLWQxGO6_kbc2lLuEomQYw",
+    authDomain:"db2-exam.firebaseapp.com",
+    projectId:"db2-exam",
+    storageBucket:"db2-exam.firebasestorage.app",
+    messagingSenderId:"490634818495",
+    appId:"1:490634818495:web:00065dbffe62bb791d670a"
+  };
+  firebase.initializeApp(firebaseConfig);
+  _db=firebase.firestore();
+  const auth=firebase.auth();
+  auth.onAuthStateChanged(async(user)=>{
+    currentUser=user;
+    if(user){
+      try{
+        const doc=await _db.collection("iot_users").doc(user.uid).get();
+        if(doc.exists&&doc.data().state){
+          S=Object.assign({xp:0,best:0,stats:{},history:[],wrongIds:[]},doc.data().state);
+          if(!S.history)S.history=[];if(!S.wrongIds)S.wrongIds=[];
+          Object.keys(TOPICS).forEach(t=>{if(!S.stats[t])S.stats[t]={ans:0,ok:0};});
+        } else {
+          try{
+            const local=localStorage.getItem(KEY);
+            if(local){const parsed=JSON.parse(local);
+              if(parsed.xp>0||Object.values(parsed.stats||{}).some(s=>s.ans>0)){
+                if(confirm("Hai progressi salvati localmente. Vuoi importarli su Firebase?")){S=Object.assign(S,parsed);save();}
+              }
+            }
+          }catch(e){}
+        }
+      }catch(e){console.error("Firestore load error:",e);}
+    } else {
+      try{const s=localStorage.getItem(KEY);if(s){const p=JSON.parse(s);S=Object.assign(S,p);}}catch(e){}
+    }
+    Object.keys(TOPICS).forEach(t=>{if(!S.stats[t])S.stats[t]={ans:0,ok:0};});
+    renderAuthBar();renderHome();
+  });
+}
+function _signIn(){const provider=new firebase.auth.GoogleAuthProvider();firebase.auth().signInWithPopup(provider).catch(e=>alert("Login fallito: "+e.message));}
+function _signOut(){if(confirm("Vuoi uscire? I progressi resteranno salvati su Firebase.")){firebase.auth().signOut();}}
+
+Q.forEach((q,i)=>{if(!q.id)q.id=i;});
+
+const LV_XP=150;
+const LV_TITLES=["Matricola","Studente","Maker","IoT Developer","Network Engineer","Veterano TDE","Architetto IoT","Boss dei Sensori","Leggenda"];
+function levelOf(xp){return Math.floor(xp/LV_XP)+1;}
+function donut(frac,size,thick,color,label){
+  const r=(size-thick)/2,c=2*Math.PI*r,len=frac*c;
+  return `<div class="donut-wrap" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${thick}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${thick}" stroke-linecap="round" stroke-dasharray="${len.toFixed(2)} ${(c-len).toFixed(2)}" transform="rotate(-90 ${size/2} ${size/2})"/></svg><div class="donut-center"><span class="pc" style="font-size:${size*.3}px;color:${color}">${label}</span></div></div>`;
+}
+function getLast300(){return S.history.slice(-300);}
+function getLast300Acc(){const h=getLast300();if(!h.length)return 0;return h.filter(x=>x).length/h.length;}
+function renderChart(){
+  const h=getLast300();
+  if(h.length<10){document.getElementById("chartSvg").innerHTML='<text x="350" y="65" fill="#8b949e" text-anchor="middle" font-size="13" font-family="IBM Plex Mono,monospace">Rispondi ad almeno 10 domande per vedere il grafico</text>';return;}
+  const blockSize=30,blocks=[];
+  for(let i=0;i<h.length;i+=blockSize){const chunk=h.slice(i,i+blockSize);blocks.push(chunk.filter(x=>x).length/chunk.length);}
+  const w=700,ht=110,pad=10,bw=Math.min(60,(w-pad*2)/blocks.length-4);
+  let svg='';
+  blocks.forEach((pct,i)=>{
+    const x=pad+i*((w-pad*2)/blocks.length)+(((w-pad*2)/blocks.length-bw)/2);
+    const barH=pct*(ht-20),y=ht-barH-5;
+    const col=pct>=0.7?'var(--ok)':pct>=0.4?'var(--gold)':'var(--no)';
+    svg+=`<rect x="${x}" y="${y}" width="${bw}" height="${barH}" rx="4" fill="${col}" opacity="0.85"/>`;
+    svg+=`<text x="${x+bw/2}" y="${y-4}" fill="var(--soft)" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace">${Math.round(pct*100)}%</text>`;
+  });
+  svg+=`<line x1="${pad}" y1="${ht-5}" x2="${w-pad}" y2="${ht-5}" stroke="var(--line)" stroke-width="1"/>`;
+  document.getElementById("chartSvg").innerHTML=svg;
+}
+function renderHome(){
+  const lv=levelOf(S.xp),inLv=S.xp%LV_XP,title=LV_TITLES[Math.min(lv-1,LV_TITLES.length-1)];
+  document.getElementById("lvlNum").textContent=lv;
+  document.getElementById("lvlTitle").textContent=title;
+  document.getElementById("lvlSub").textContent=`${inLv} / ${LV_XP} XP al livello ${lv+1}  ·  ${S.xp} XP totali`;
+  document.getElementById("xpFill").style.width=(inLv/LV_XP*100)+"%";
+  const acc300=getLast300Acc(),h300=getLast300();
+  document.getElementById("accDonut").innerHTML=donut(h300.length?acc300:0,58,9,"var(--ok)",(h300.length?Math.round(acc300*100):0)+"%");
+  document.getElementById("accV").innerHTML=h300.length?Math.round(acc300*100)+"%":"—";
+  let totalAns=0;Object.values(S.stats).forEach(s=>totalAns+=s.ans);
+  document.getElementById("ansV").textContent=totalAns;
+  document.getElementById("bestV").innerHTML=S.best+' <small>&#x1F525;</small>';
+  renderChart();
+  document.getElementById("mastery").innerHTML=Object.keys(TOPICS).map(t=>{
+    const s=S.stats[t],a=s.ans,o=s.ok,p=a?Math.round(o/a*100):0,col=TOPICS[t].color;
+    return `<div class="mrow"><div class="nm"><i class="dot" style="background:${col}"></i>${TOPICS[t].name}</div><div class="mtrack"><i style="width:${p}%;background:${col}"></i></div><div class="pct">${a?p+"% · "+a:"—"}</div></div>`;
+  }).join("");
+  const wrongCount=S.wrongIds.length;
+  let pg='';
+  if(wrongCount>0)pg+=`<button class="pbtn review" onclick="startReview()"><span class="lab">&#x1F4DD; Ripassa errori — ${wrongCount} domande sbagliate</span><span class="meta2">Le domande che hai sbagliato di recente.</span></button>`;
+  pg+=`<button class="pbtn big" onclick="start('mix')"><span class="lab">&#9889; Quiz misto — 10 domande</span><span class="meta2">Un mix di tutti gli argomenti.</span></button>`;
+  pg+=Object.keys(TOPICS).map(t=>{
+    const n=Q.filter(q=>q.t===t).length;
+    return `<button class="pbtn" onclick="start('${t}')"><span class="lab"><i class="dot" style="background:${TOPICS[t].color}"></i>${TOPICS[t].name}</span><span class="meta2">${n} domande</span></button>`;
+  }).join("");
+  document.getElementById("playgrid").innerHTML=pg;
+  document.getElementById("fnote").textContent=`${Q.length} domande in archivio · progressi salvati su questo dispositivo`;
+}
+let SESS=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function start(mode){
+  let pool=mode==='mix'?shuffle(Q).slice(0,10):shuffle(Q.filter(q=>q.t===mode)).slice(0,15);
+  initSession(mode,pool);
+}
+function startReview(){
+  const wrongQs=Q.filter(q=>S.wrongIds.includes(q.id));
+  if(!wrongQs.length){alert("Nessuna domanda sbagliata da ripassare!");return;}
+  initSession('review',shuffle(wrongQs).slice(0,10));
+}
+function initSession(mode,pool){
+  SESS={mode,list:pool.map(q=>{
+    const sh=shuffle(q.o.map((_,i)=>i)),correctText=q.o[q.c];
+    return {q,opts:sh.map(i=>q.o[i]),correctText};
+  }),i:0,ok:0,xpGain:0,streak:0};
+  show('quiz');renderQ();
+}
+function show(id){["home","quiz","result"].forEach(s=>document.getElementById(s).classList.toggle("hide",s!==id));window.scrollTo(0,0);}
+function goHome(){renderHome();show('home');}
+function renderQ(){
+  const cur=SESS.list[SESS.i],q=cur.q,topic=TOPICS[q.t];
+  document.getElementById("qProg").style.width=(SESS.i/SESS.list.length*100)+"%";
+  document.getElementById("qCount").textContent=`${SESS.i+1}/${SESS.list.length}`;
+  document.getElementById("qStreak").innerHTML=`&#x1F525; ${SESS.streak}`;
+  const tag=document.getElementById("qTag");
+  tag.style.background=topic.color.replace('var(--','rgba(').replace(')',',.18)');
+  tag.style.color=topic.color;tag.innerHTML=`<i class="dot" style="background:${topic.color}"></i>${topic.name}`;
+  document.getElementById("qText").textContent=q.q;
+  const ow=document.getElementById("qOpts");ow.innerHTML="";
+  cur.opts.forEach(txt=>{
+    const b=document.createElement("button");b.className="opt";b.textContent=txt;
+    b.onclick=()=>answer(b,txt,cur);ow.appendChild(b);
+  });
+  document.getElementById("qExpl").className="expl";document.getElementById("qExpl").innerHTML=q.e;
+  document.getElementById("qNext").className="nextbtn";
+  document.getElementById("qNext").textContent=SESS.i===SESS.list.length-1?"Vedi risultati →":"Avanti →";
+}
+function answer(btn,txt,cur){
+  const opts=document.querySelectorAll("#qOpts .opt");opts.forEach(o=>o.disabled=true);
+  const right=txt===cur.correctText;
+  S.stats[cur.q.t].ans++;
+  S.history.push(right?1:0);
+  if(S.history.length>600)S.history=S.history.slice(-600);
+  if(right){
+    btn.classList.add("correct");btn.innerHTML+='<span class="mk">&#10003;</span>';
+    SESS.ok++;S.stats[cur.q.t].ok++;SESS.streak++;if(SESS.streak>S.best)S.best=SESS.streak;
+    const gain=10+Math.min(SESS.streak-1,5)*2;SESS.xpGain+=gain;S.xp+=gain;
+    floatXP("+"+gain);
+    const idx=S.wrongIds.indexOf(cur.q.id);if(idx!==-1)S.wrongIds.splice(idx,1);
+  }else{
+    btn.classList.add("wrong");btn.innerHTML+='<span class="mk">&#10007;</span>';
+    document.querySelector("#quiz .qcard").classList.add("shake");
+    setTimeout(()=>document.querySelector("#quiz .qcard").classList.remove("shake"),400);
+    opts.forEach(o=>{if(o.textContent.replace('\u2713','').replace('\u2717','')===cur.correctText)o.classList.add("correct");});
+    SESS.streak=0;
+    if(!S.wrongIds.includes(cur.q.id))S.wrongIds.push(cur.q.id);
+    if(S.wrongIds.length>200)S.wrongIds.shift();
+  }
+  document.getElementById("qStreak").innerHTML=`&#x1F525; ${SESS.streak}`;
+  document.getElementById("qExpl").classList.add("show");
+  document.getElementById("qNext").classList.add("show");
+  save();
+}
+function floatXP(txt){const f=document.getElementById("floatxp");f.textContent=txt+" XP";f.classList.remove("go");void f.offsetWidth;f.classList.add("go");}
+function nextQ(){SESS.i++;if(SESS.i>=SESS.list.length)return showResult();renderQ();}
+function replay(){start(SESS.mode==='review'?'mix':SESS.mode);}
+function showResult(){
+  const n=SESS.list.length,acc=Math.round(SESS.ok/n*100);
+  document.getElementById("rScore").textContent=`${SESS.ok}/${n}`;
+  document.getElementById("rXp").textContent=`+${SESS.xpGain}`;
+  document.getElementById("rAcc").textContent=`${acc}%`;
+  let emoji,title,msg;
+  if(acc===100){emoji="&#x1F3C6;";title="Perfetto!";msg="Tutte giuste. Sei pronto per questo argomento.";}
+  else if(acc>=70){emoji="&#x1F389;";title="Bel lavoro!";msg="Buona padronanza — rivedi i pochi punti incerti.";}
+  else if(acc>=40){emoji="&#x1F4AA;";title="Ci sei quasi";msg="Le basi ci sono. Ripeti per consolidare.";}
+  else{emoji="&#x1F4DA;";title="Da ripassare";msg="Rileggi le spiegazioni e riprova!";}
+  document.getElementById("rEmoji").innerHTML=emoji;
+  document.getElementById("rTitle").textContent=title;
+  document.getElementById("rMsg").textContent=msg;
+  show('result');
+}
+function resetAll(){if(confirm("Azzerare tutte le statistiche?")){S={xp:0,best:0,stats:{},history:[],wrongIds:[]};Object.keys(TOPICS).forEach(t=>S.stats[t]={ans:0,ok:0});save();renderHome();}}
+_initFirebase();
+</script>
+</body>
+</html>
